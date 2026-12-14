@@ -1075,6 +1075,20 @@ main {
   padding-top: 1.5rem;
 }
 
+.cases-hero .cases-workshop-link {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 0.4rem;
+  border-color: var(--on-desk-muted);
+  color: var(--on-desk);
+  text-align: center;
+}
+
+.cases-hero .cases-workshop-link:hover {
+  border-color: var(--on-desk-accent);
+  color: var(--on-desk-accent);
+}
+
 .cases-note {
   max-width: 46rem;
   margin-top: 2rem;
