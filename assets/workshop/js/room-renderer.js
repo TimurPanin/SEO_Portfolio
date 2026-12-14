@@ -547,14 +547,14 @@
 
     const mouse=new T.Group();mouse.position.set(1.12,-.070,1.08);mouse.rotation.y=-.19;mouse.scale.setScalar(.76);group.add(mouse);
     const mat=(c,hi=.0)=>{const m=standard(c,.52);m.userData.mouseHi=hi;return m;};
-    const lower=mat(0x15191d,.22),topCase=mat(0x282e35,.86),clickL=mat(0x2a3038,.84),clickR=mat(0x252b33,.74),seamM=mat(0x090d11,.15),trim=mat(0x4e5e6a,1.1),grip=mat(0x20262c,.2),pad=mat(0x303d47,.6);
-    const cyan=color(0x40dbff),bright=color(0x82e9ff),cyanRim=mat(0x27758a,.66);
+    const lower=mat(0x22262b,.22),topCase=mat(0x303235,1.10),clickL=mat(0x333539,.72),clickR=mat(0x303235,.72),seamM=mat(0x101215,.12),trim=mat(0x454b50,.56),grip=mat(0x2b2e31,.12),pad=mat(0x272b2f,.6);
+    const cyan=color(0x44cdec), mouseLens=mat(0x4d565d,.76), switchOn=color(0x94b75d);
     // z, left width, right width, height at shoulders, height at crown.
     const stations=[
-      [-.62,.026,.027,.077,.089],[-.595,.172,.181,.109,.137],[-.54,.257,.269,.116,.156],
-      [-.43,.284,.290,.127,.193],[-.29,.274,.284,.148,.239],[-.13,.258,.278,.163,.288],
-      [.047,.263,.290,.172,.342],[.22,.287,.311,.157,.360],[.37,.287,.309,.139,.321],
-      [.495,.245,.267,.115,.246],[.575,.163,.178,.099,.160],[.616,.023,.032,.069,.081]
+      [-.62,.045,.047,.076,.085],[-.599,.178,.185,.102,.127],[-.548,.258,.269,.116,.165],
+      [-.442,.298,.307,.135,.224],[-.294,.282,.299,.160,.306],[-.143,.259,.289,.184,.384],
+      [.044,.271,.309,.196,.433],[.211,.305,.345,.190,.421],[.365,.309,.346,.166,.372],
+      [.489,.271,.302,.129,.295],[.570,.189,.203,.087,.179],[.617,.034,.038,.045,.065]
     ];
     function prof(z,j){
       let i=0;while(i<stations.length-2&&z>stations[i+1][0])i++;
@@ -562,9 +562,9 @@
       const l=b[0]-a[0],t=Math.max(0,Math.min(1,(z-a[0])/l));const m1=(b[j]-A[j])/(b[0]-A[0]),m2=(B[j]-a[j])/(B[0]-a[0]);
       return (2*t**3-3*t*t+1)*a[j]+(t**3-2*t*t+t)*l*m1+(-2*t**3+3*t*t)*b[j]+(t**3-t*t)*l*m2;
     }
-    const front=-.62, rear=.616;
+    const front=-.62, rear=.617;
     const width=(z,u)=>prof(z,u<0?1:2);
-    const topAt=(z,u)=>prof(z,3)+(prof(z,4)-prof(z,3))*Math.pow(Math.max(0,1-u*u),.58);
+    const topAt=(z,u)=>prof(z,3)+(prof(z,4)-prof(z,3))*Math.pow(Math.max(0,1-u*u),.54)*(1-.065*u);
     const pos=(z,u,dy=0)=>new T.Vector3(u*width(z,u),topAt(z,u)+dy,z);
     const posAbs=(x,z,dy=0)=>pos(z,x/width(z,x),dy);
     function surface(h,w,fn,mat,flip=false){
@@ -573,66 +573,109 @@
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setIndex(ii);g.computeVertexNormals();
       return add(g,mat,0,0,0,mouse,false);
     }
-    surface(30,18,(j,k)=>pos(front+(rear-front)*j,Math.sin((k-.5)*Math.PI)*.9995),topCase);
+    // The front key plates and palm shell are separate meshes on the same smooth profile.
+    const keyRear=u=>-.152+.113*Math.abs(u)**.95;
+    const seam=.0055;
+    const arcU=k=>Math.sin((k-.5)*Math.PI)*.9995;
+    surface(31,28,(j,k)=>{
+      const u=arcU(k),z=keyRear(u)+seam+(rear-keyRear(u)-seam)*j;return pos(z,u);
+    },topCase);
+    // Dark support closes the seam beneath the separate plates.
+    surface(4,28,(j,k)=>{
+      const u=arcU(k),z=keyRear(u)+.040*(j-.5);return pos(z,u,-.006);
+    },seamM);
+    surface(25,24,(j,k)=>{
+      const u=arcU(k),z=front+(keyRear(u)+seam-front)*j;
+      return pos(z,u,-.024*Math.pow(1-Math.abs(u),.42));
+    },seamM);
+    const channelW=z=>.044+.014*(1-smooth(Math.abs(z+.392)/.18));
+    const keyInner=(z,dir)=>Math.min(.78,channelW(z)/width(z,dir));
+    const keyZ=(j,u)=>front+.008+(keyRear(u)-seam-front-.008)*j;
+    for(const dir of [-1,1]){
+      surface(23,16,(j,k)=>{
+        const t=dir<0?1-k:k;
+        const z0=front+.008+(-.150-front-.008)*j;
+        const inner=keyInner(z0,dir);
+        const u=dir*(inner+(.9995-inner)*Math.sin(t*Math.PI/2));
+        return pos(keyZ(j,u),u,.004*(1-Math.abs(u)));
+      },dir<0?clickL:clickR);
+    }
     // Sidewall, rolling into a slightly narrower, almost flat floor.
     for(const dir of [-1,1]){
       surface(30,7,(j,k)=>{const z=front+(rear-front)*j,top=prof(z,3),ww=width(z,dir);return new T.Vector3(dir*ww*(.81+.19*Math.sin(k*Math.PI/2)),.017+(top-.017)*k,z);},lower,dir>0);
+    }
+    // Shaped rubber inserts follow the lower part of both sidewalls.
+    for(const dir of [-1,1]){
+      surface(25,6,(j,k)=>{
+        const z=-.49+j*.94,edge=Math.sin(Math.PI*j)**.53;
+        const t=.14+k*(.22+.37*edge);
+        return new T.Vector3(dir*(width(z,dir)*(.81+.19*Math.sin(t*Math.PI/2))+.002),.017+(prof(z,3)-.017)*t,z);
+      },grip,dir>0);
     }
     surface(30,2,(j,k)=>{const z=front+(rear-front)*j,u=k*2-1;return new T.Vector3(u*width(z,u)*.82,.017,z);},lower,true);
     for(const [z,flip] of [[front,false],[rear,true]]){
       surface(3,8,(j,k)=>{const u=k*2-1,high=topAt(z,u);return new T.Vector3(u*width(z,u)*(.82+.18*j),.017+(high-.017)*j,z);},lower,flip);
     }
     const outline=(arr,r,material)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(arr),Math.max(5,arr.length*2),r,6,false),material,0,0,0,mouse,false);
-    // Separate primary click shells: the seam sweeps out towards the sides, as on the reference.
+    // A very fine body joint keeps the upper shell visually separate from the lower rim.
     for(const side of [-1,1]){
-      const zz=(u)=>-.162-.134*Math.abs(u)**1.39;
-      surface(13,11,(j,k)=>{
-        const u=(side<0?-1+k*.806:.194+k*.806)*.992;
-        const z=front+.007+(zz(u)-front-.007)*j;
-        return pos(z,u,.004+.003*Math.sin(Math.PI*j)*Math.sin(Math.PI*k));
-      }, side<0?clickL:clickR);
-      outline(Array.from({length:11},(_,i)=>{const u=side*(.183+.801*i/10);return pos(zz(u),u,.004)}),.0035,seamM);
-      outline(Array.from({length:12},(_,i)=>{const z=front+.015+i*.44/11;return pos(z,side*.195,.005)}),.0032,seamM);
-      outline(Array.from({length:24},(_,i)=>{const z=front+.006+i*(rear-front-.012)/23;return new T.Vector3(side*width(z,side)*1.002,prof(z,3)-.021,z)}),.004,seamM);
+      outline(Array.from({length:24},(_,i)=>{const z=front+.012+i*(rear-front-.024)/23;return new T.Vector3(side*width(z,side)*1.002,prof(z,3)-.021,z)}),.0017,seamM);
     }
     function underOval(rx,rz,cx,cz,y,material){
       const g=new T.CircleGeometry(1,30);g.rotateX(Math.PI/2);g.scale(rx,1,rz);return add(g,material,cx,y,cz,mouse,false);
     }
-    // Wheel pocket, rubber wheel and thin illuminated center stripe.
-    surface(11,7,(j,k)=>{const z=-.557+.335*j,x=(k-.5)*.117*(.71+.29*Math.sin(Math.PI*j)**.5);return posAbs(x,z,.009);},seamM);
-    const wheelZ=-.401,wheelY=topAt(wheelZ,0)-.018;
-    function roll(w,r,material,x=0){const g=new T.CylinderGeometry(r,r,w,30);g.rotateZ(Math.PI/2);return add(g,material,x,wheelY,wheelZ,mouse,false);}
-    roll(.099,.077,grip);roll(.014,.079,cyan,0);
-    for(let i=0;i<24;i++){
-      const a=i/24*Math.PI*2;
-      for(const x of [-.030,.030]){
-        const tread=cube(.030,.0055,.009,x,wheelY+Math.cos(a)*.077,wheelZ+Math.sin(a)*.077,trim,mouse);tread.rotation.x=a;
+    // Recessed scroll channel and a small front bridge, as on the top reference.
+    const wellMat=mat(0x191c20,.22),bridgeMat=mat(0x24272b,.68),treadMat=mat(0x44484c,.27);
+    surface(20,12,(j,k)=>{
+      const z=front+.009+(-.136-front-.009)*j;
+      const taper=z>-.180?1-.53*smooth((z+.180)/.045):1;
+      return posAbs((k*2-1)*Math.min(channelW(z)-.002,width(z,1)*.72)*taper,z,-.013);
+    },wellMat);
+    surface(7,8,(j,k)=>{
+      const z=front+.013+(.092*j),xx=(k*2-1)*Math.min(.043,width(z,1)*.67);
+      return posAbs(xx,z,.001);
+    },bridgeMat);
+    const wheelZ=-.423,wheelY=topAt(wheelZ,0)-.019;
+    function roll(w,r,material,x=0){const g=new T.CylinderGeometry(r,r,w,36);g.rotateZ(Math.PI/2);return add(g,material,x,wheelY,wheelZ,mouse,false);}
+    roll(.093,.076,grip);roll(.011,.077,cyan,0);
+    for(let i=0;i<30;i++){
+      const a=i/30*Math.PI*2;
+      for(const x of [-.025,.025]){
+        const tread=cube(.031,.0028,.006,x,wheelY+Math.cos(a)*.075,wheelZ+Math.sin(a)*.075,treadMat,mouse);tread.rotation.x=a;
       }
     }
-    const dpiZ=-.232,dpi=[];for(let i=0;i<=26;i++){const a=i/26*2*Math.PI;dpi.push(posAbs(Math.cos(a)*.042,dpiZ+Math.sin(a)*.049,.011));}
-    outline(dpi,.004,trim);
-    surface(7,7,(j,k)=>{const f=j*2-1;return posAbs((k*2-1)*.032*Math.sqrt(Math.max(.02,1-f*f)),dpiZ+f*.039,.013);},lower);
-    // Thumb buttons stand out on the rubberized left wall.
-    function sideButton(z,size){
-      const x=-width(z,-1)-.004;
-      const b=slab(size,.061,.024,x,prof(z,3)-.026,z,seamM,mouse,.025);b.rotation.y=-Math.PI/2;b.rotation.z=.08;
-      const cap=slab(size*.91,.049,.018,x-.012,prof(z,3)-.023,z,grip,mouse,.022);cap.rotation.y=-Math.PI/2;cap.rotation.z=.08;
-      const nick=outline([new T.Vector3(x-.021,prof(z,3)+.000,z-size*.34),new T.Vector3(x-.023,prof(z,3)+.002,z+size*.34)],.003,pad);
+    // Key sits inside a tapered, rounded rectangular pocket rather than a round ring.
+    const dpiZ=-.196;
+    function dpiWidth(t){return (.027+.004*t)*Math.sin(Math.PI*t)**.48;}
+    surface(12,10,(j,k)=>posAbs((k*2-1)*dpiWidth(j),dpiZ+.107*(j-.5),-.002),seamM);
+    surface(10,9,(j,k)=>posAbs((k*2-1)*dpiWidth(j)*.72,dpiZ+.078*(j-.5),.004+.005*(1-j)),mat(0x34363a,1.15));
+    // Thumb buttons sit in a single shallow recess, above the rubber insert.
+    function sideButton(z,size,bias){
+      const x=-width(z,-1)-.002;
+      const b=slab(size,.054,.017,x,prof(z,3)-.031,z,seamM,mouse,.017);b.rotation.y=-Math.PI/2;b.rotation.z=.08;b.rotation.x=bias;
+      const cap=slab(size*.92,.038,.014,x-.008,prof(z,3)-.029,z,mat(0x33373b,.98),mouse,.015);cap.rotation.y=-Math.PI/2;cap.rotation.z=.08;cap.rotation.x=bias;
     }
-    sideButton(-.162,.188);sideButton(.053,.184);
-    // Emissive G fitted onto the palm curve, not a floating icon.
-    const Gz=.286;
-    surface(36,4,(j,k)=>{const a=.70+j*4.90,r=.059+k*.027;return posAbs(-.012+r*Math.cos(a),Gz+r*Math.sin(a),.007);},cyan);
-    const logoRect=(x0,x1,z0,z1)=>surface(6,6,(j,k)=>posAbs(x0+(x1-x0)*k,Gz+z0+(z1-z0)*j,.008),cyan);
-    logoRect(.001,.074,-.005,.020);logoRect(.050,.074,.019,.063);
-    // Underside: feet, round cover, optical sensor and switch.
-    for(const [z,rz] of [[-.493,.082],[.49,.082]]){underOval(.175,rz,0,z,.011,seamM);underOval(.151,rz*.72,0,z,.009,pad);}
-    underOval(.138,.160,0,.277,.012,seamM);underOval(.129,.150,0,.277,.010,lower);
-    underOval(.064,.091,0,-.071,.012,trim);underOval(.049,.071,0,-.071,.009,seamM);underOval(.022,.038,0,-.075,.006,cyanRim);
-    underOval(.022,.037,-.145,-.097,.009,seamM);underOval(.013,.015,-.145,-.113,.006,cyan);
-    // Port recess at the nose; no cable.
-    const port=cube(.078,.039,.018,0,.067,front-.01,trim,mouse);cube(.054,.026,.020,0,.068,front-.022,seamM,mouse);
-
+    sideButton(-.157,.179,.01);sideButton(.026,.189,-.035);
+    // Open G silhouette, projected onto the palm surface.
+    const Gz=.264,Gx=-.011;
+    surface(26,3,(j,k)=>{const a=Math.PI*(.50+j),r=.049+k*.027;return posAbs(Gx+r*Math.cos(a),Gz+r*Math.sin(a),.0027);},cyan);
+    const logoRect=(x0,x1,z0,z1)=>surface(2,4,(j,k)=>posAbs(Gx+x0+(x1-x0)*k,Gz+z0+(z1-z0)*j,.003),cyan);
+    logoRect(.003,.073,-.005,.020);logoRect(.049,.073,.018,.052);
+    // Curved front/rear skates, center lens, switch and round weight cover.
+    const skateMat=mat(0x515459,.67), underPlate=mat(0x3c4044,.37);
+    function skate(cz,rx,rz,a0,a1,w,y,material){
+      surface(27,3,(j,k)=>{const a=a0+(a1-a0)*j,r=1-w*k;return new T.Vector3(Math.cos(a)*rx*r,y,cz+Math.sin(a)*rz*r);},material,false);
+    }
+    skate(-.300,.249,.247,3.55,5.87,.30,.010,skateMat);
+    skate(.262,.245,.295,.00,Math.PI,.26,.010,skateMat);
+    underOval(.157,.165,0,.264,.012,seamM);underOval(.149,.156,0,.264,.009,underPlate);
+    underOval(.039,.039,0,.374,.007,seamM);
+    underOval(.053,.081,0,-.061,.012,trim);underOval(.034,.059,0,-.061,.008,seamM);underOval(.015,.026,0,-.064,.006,mouseLens);
+    underOval(.022,.035,-.145,-.079,.009,seamM);underOval(.013,.015,-.145,-.087,.006,switchOn);
+    // Recessed Micro-USB port with a dark opening rather than a protruding plug.
+    cube(.073,.029,.006,0,.046,front-.002,seamM,mouse);
+    cube(.051,.015,.006,0,.046,front-.005,trim,mouse);
+    cube(.044,.009,.006,0,.046,front-.008,seamM,mouse);
 
     const inspectScene=new T.Scene(), inspectCam=new T.PerspectiveCamera(36,1,.04,20);
     const mouseCopy=mouse.clone(true);mouseCopy.position.set(0,0,0);mouseCopy.rotation.set(0,0,0);mouseCopy.scale.setScalar(1);inspectScene.add(mouseCopy);
