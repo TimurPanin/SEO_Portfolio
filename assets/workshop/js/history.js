@@ -5,7 +5,7 @@ window.WORKSHOP_STILLS=["/assets/workshop/media/history/stage-1.webp", "/assets/
   const by=id=>document.getElementById(id);
   const items=[
     {
-      short:'Черновик', title:'Проверяем идею',
+      short:'Черновик', title:'Проверка идеи',
       alt:'Первый плоский эскиз: зелёный ретромонитор на тёмном рабочем столе',
       text:'Я начал с плоского эскиза: тёмный стол и зелёный экран Clayler. Хотел проверить, можно ли показать программу как часть рабочего места, а не как карточку со скриншотом.'
     },
