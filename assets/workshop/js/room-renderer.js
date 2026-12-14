@@ -649,13 +649,40 @@
     function dpiWidth(t){return (.027+.004*t)*Math.sin(Math.PI*t)**.48;}
     surface(12,10,(j,k)=>posAbs((k*2-1)*dpiWidth(j),dpiZ+.107*(j-.5),-.002),seamM);
     surface(10,9,(j,k)=>posAbs((k*2-1)*dpiWidth(j)*.72,dpiZ+.078*(j-.5),.004+.005*(1-j)),mat(0x34363a,1.15));
-    // Thumb buttons sit in a single shallow recess, above the rubber insert.
-    function sideButton(z,size,bias){
-      const x=-width(z,-1)-.002;
-      const b=slab(size,.054,.017,x,prof(z,3)-.031,z,seamM,mouse,.017);b.rotation.y=-Math.PI/2;b.rotation.z=.08;b.rotation.x=bias;
-      const cap=slab(size*.92,.038,.014,x-.008,prof(z,3)-.029,z,mat(0x33373b,.98),mouse,.015);cap.rotation.y=-Math.PI/2;cap.rotation.z=.08;cap.rotation.x=bias;
+    // One recessed pocket, with two convex thumb caps and an oblique split.
+    const thumbCap=mat(0x2d3034,1.56), thumbLip=mat(0x24262a,.53);
+    function thumbFace(z,y,depth){
+      const t=Math.max(0,Math.min(1,(y-.017)/(prof(z,3)-.017)));
+      const x=-width(z,-1)*(.81+.19*Math.sin(t*Math.PI/2))-depth;
+      return new T.Vector3(x,y,z);
     }
-    sideButton(-.157,.179,.01);sideButton(.026,.189,-.035);
+    const thumbStart=-.327, thumbEnd=.219;
+    function thumbY(z,k){
+      const t=clamp01((z-thumbStart)/(thumbEnd-thumbStart));
+      const end=Math.min(t,1-t);
+      const rounded=Math.sqrt(1-(1-Math.min(1,end/.10))**2);
+      const h=(.081+.019*t)*(.44+.56*rounded);
+      const mid=prof(z,3)-.031-(.081+.019*t)*.50;
+      return mid+h*(k-.5);
+    }
+    surface(33,8,(j,k)=>{
+      const z=thumbStart+(thumbEnd-thumbStart)*j;
+      return thumbFace(z,thumbY(z,k),.005);
+    },seamM);
+    for(const dir of [-1,1]){
+      const divider=k=>-.039+.029*(1-k);
+      const draw=(matl,inset,bulge)=>surface(21,10,(j,k)=>{
+        const vv=inset+k*(1-2*inset);
+        const mid=divider(vv)+dir*(.007+inset*.020);
+        const left=dir<0?thumbStart+.009+inset*.020:mid;
+        const right=dir<0?mid:thumbEnd-.009-inset*.020;
+        const z=left+(right-left)*j;
+        const convex=Math.sin(Math.PI*k)**.72*(.77+.23*Math.sin(Math.PI*j));
+        return thumbFace(z,thumbY(z,vv),.007+bulge*convex);
+      },matl);
+      draw(thumbLip,.043,.003);
+      draw(thumbCap,.088,.014);
+    }
     // Open G silhouette, projected onto the palm surface.
     const Gz=.264,Gx=-.011;
     surface(26,3,(j,k)=>{const a=Math.PI*(.50+j),r=.049+k*.027;return posAbs(Gx+r*Math.cos(a),Gz+r*Math.sin(a),.0027);},cyan);
