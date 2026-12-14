@@ -165,6 +165,15 @@
               }
               if(o.userData.wood && worldNormal.y>.7)wood=[wp[a],wp[a+2],wp[b],wp[b+2],wp[c],wp[c+2]];
             }
+            if(m.userData.keycapMatte){
+              // Shade each face consistently, including both triangles of each bevel.
+              const band=Math.floor(i/48);
+              const side=Math.floor((i%48)/6);
+              const sideFill=[.025,.010,-.015,-.020,.005,.025,.040,.045][side];
+              const top= i>=144;
+              gain=top?.85:[.55,.65,.76][band]+sideFill;
+              cool=top?.10:.08;warm*=.09;edgeLight*=.12;
+            }
             const pale=Math.max(0,gain-.84)*32;
             if(o.userData.deskFloor)wood=[wp[a],wp[a+2],wp[b],wp[b+2],wp[c],wp[c+2],2];
             if(o.userData.roomWall)wood=[wp[a],wp[a+1],wp[b],wp[b+1],wp[c],wp[c+1],3];
@@ -426,10 +435,11 @@
     // Compact Flame keyboard, modeled from top, side and underside reference views.
     const kb=new T.Group();kb.rotation.y=-.095;kb.position.set(-.65,-.048,1.005);group.add(kb);
     const kbBody=standard(0x282e37,.65),kbFrame=standard(0x383e47,.58),kbPlate=standard(0x222933,.84),kbSilver=standard(0x8c9197,.49),kbGray=standard(0xa6a7a4,.66),kbDark=standard(0x3b414d,.77),kbRubber=standard(0x13181f,.82),kbKnob=standard(0x303743,.65);
+    kbGray.userData.keycapMatte=true;kbDark.userData.keycapMatte=true;
     const kbW=2.72,kbD=1.12,unit=.158, row1=-.425, rowStep=.172;
     const kbLights=[], kbPalette=[0xff427a,0xff4966,0xff725f,0xffb960,0xc0e672,0x68e8a4,0x46dfeb,0x4caafa,0x9069fa,0xd66cf2];
     let kbRGB=true;
-    function kbLed(hex){const m=color(hex);kbLights.push([m,new T.Color(hex)]);return m;}
+    function kbLed(hex){const tint=new T.Color(hex).convertLinearToSRGB();tint.lerp(new T.Color().setRGB(.12,.14,.18),.37).convertSRGBToLinear();const m=color(hex);m.color.copy(tint);kbLights.push([m,tint]);return m;}
     const kbZones=kbPalette.map(kbLed), kbRing=kbLed(0x9169ff);
     function kbToggle(){kbRGB=!kbRGB;for(const [m,c] of kbLights)m.color.copy(kbRGB?c:new T.Color(0x31343c));document.querySelector('#kbLight').setAttribute('aria-pressed',String(kbRGB));document.querySelector('#kbLight').textContent=kbRGB?'RGB вкл.':'RGB выкл.';queue();}
     document.querySelector('#kbLight').onclick=kbToggle;
@@ -474,14 +484,14 @@
     const seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>['F'+(a+i),1,'',a===5]);
     const rows=[
       [['Esc',1,'',1],['',.18],...seq(1,4),['',.15],...seq(5,8),['',.15],...seq(9,12),['',.08],['◈',1,'',1]],
-      [['~ Ё',1,'',1],...Array.from({length:10},(_,i)=>[String((i+1)%10),1,'']),['−',1],['+',1],[' ',2,'',1],['Ins',1,'',1]],
-      [['↹',1.50,'',1],...pair('Q W E R T Y U I O P','Й Ц У К Е Н Г Ш Щ З'),['[',1,'Х'],[']',1,'Ъ'],['\\',1.50,'',1],['Del',1,'',1]],
+      [['~ Ё',1,'',1],...Array.from({length:10},(_,i)=>[String((i+1)%10),1,'']),['−',1],['+',1],['backspace',2,'',1],['Ins',1,'',1]],
+      [['Tab',1.50,'',1],...pair('Q W E R T Y U I O P','Й Ц У К Е Н Г Ш Щ З'),['[',1,'Х'],[']',1,'Ъ'],['\\',1.50,'',1],['Del',1,'',1]],
       [['Caps',1.75,'',1],...pair('A S D F G H J K L','Ф Ы В А П Р О Л Д'),[';',1,'Ж'],['”',1,'Э'],['↵',2.25,'',1],['PgUp',1,'',1]],
-      [['⇧ Shift',2.25,'',1],...pair('Z X C V B N M','Я Ч С М И Т Ь'),[',',1,'Б'],['.',1,'Ю'],['/',1,'.'],['⇧',1.75,'',1],[' ',1,'',1],['PgDn',1,'',1]],
-      [['Ctrl',1.25,'',1],['⊞',1.25,'',1],['Alt',1.25,'',1],['⎯',6.25,'',1],['Alt',1,'',1],['Fn',1,'',1],['Ctrl',1,'',1],[' ',1,'',1],['↓',1,'',1],[' ',1,'',1]]
+      [['⇧ Shift',2.25,'',1],...pair('Z X C V B N M','Я Ч С М И Т Ь'),[',',1,'Б'],['.',1,'Ю'],['/',1,'.'],['⇧',1.75,'',1],['↑',1,'',1],['PgDn',1,'',1]],
+      [['Ctrl',1.25,'',1],['⊞',1.25,'',1],['Alt',1.25,'',1],['⎯',6.25,'',1],['Alt',1,'',1],['Fn',1,'',1],['Ctrl',1,'',1],['←',1,'',1],['↓',1,'',1],['→',1,'',1]]
     ];
-    const glyph=document.createElement('canvas');glyph.width=1024;glyph.height=768;
-    const gctx=glyph.getContext('2d');const lp=[],lu=[],li=[];
+    const glyph=document.createElement('canvas');glyph.width=2048;glyph.height=1536;
+    const gctx=glyph.getContext('2d');gctx.scale(2,2);const lp=[],lu=[],li=[];
     let n=0;
     function labelQuad(x,y,z,w,h,cell,flip=false){
       const du=1/16,dv=1/12,uc=(cell%16)*du,vc=1-Math.floor(cell/16)*dv,n=lp.length/3,px=1/glyph.width,py=1/glyph.height;
@@ -489,20 +499,33 @@
       lu.push(uc+px,vc-py,uc+du-px,vc-py,uc+du-px,vc-dv+py,uc+px,vc-dv+py);
       if(flip)li.push(n,n+1,n+2,n,n+2,n+3);else li.push(n,n+2,n+1,n,n+3,n+2);
     }
+    const arrowAngle=new Map([['→',0],['↓',Math.PI/2],['←',Math.PI],['↑',-Math.PI/2]]);
+    function drawKeyArrow(x,y,angle,length=12){
+      gctx.save();gctx.translate(x,y);gctx.rotate(angle);
+      gctx.strokeStyle=gctx.fillStyle;gctx.lineWidth=3.5;gctx.lineCap='round';gctx.lineJoin='round';
+      gctx.beginPath();gctx.moveTo(-length,0);gctx.lineTo(length,0);
+      gctx.moveTo(length-8,-7);gctx.lineTo(length,0);gctx.lineTo(length-8,7);gctx.stroke();
+      gctx.restore();
+    }
     for(let j=0;j<rows.length;j++){
       let u=0;
       for(const [name,count,ru,isDark] of rows[j]){
         const mid=u+count/2;u+=count;if(!name)continue;
         const x=(mid-8)*unit,z=row1+j*rowStep,y=.192+(5-j)*.0042,w=count*unit-.017;
         const zone=Math.max(0,Math.min(9,Math.floor(mid/16*10)));
-        blk(w+.007,.150,.011,x,.155,z,kbZones[zone],.010);
+        blk(w+.003,.146,.008,x,.154,z,kbZones[zone],.010);
         const cap=blk(w,.140,.069+(5-j)*.002,x,y,z,isDark?kbDark:kbGray,.019,.016);
         const gx=n%16*64,gy=Math.floor(n/16)*64;
-        gctx.fillStyle=isDark?['#ffb0be','#ffb9b6','#ffd8c0','#ffe3bd','#e8f4c9','#c9fff0','#c7fffa','#bbddff','#d6c9ff','#ebd1ff'][zone]:'#fffbdf';
-        gctx.font='700 '+(name.length>3?15:19)+'px system-ui';gctx.textBaseline='top';
+        gctx.fillStyle=isDark?['#ffb0be','#ffb9b6','#ffd8c0','#ffe3bd','#e8f4c9','#c9fff0','#c7fffa','#bbddff','#d6c9ff','#ebd1ff'][zone]:'#fffdf1';
+        gctx.font='700 '+(name.length>3?17:23)+'px system-ui';gctx.textBaseline='top';
         if(name==='⎯'){gctx.fillRect(gx+19,gy+27,26,4);}
-        else{gctx.fillText(name,gx+10,gy+12,49);if(ru){gctx.font='600 17px system-ui';gctx.fillText(ru,gx+32,gy+32,23);}}
-        labelQuad(x,y+(.069+(5-j)*.002)*.5+.0015,z,name==='⎯'?.29:Math.min(.102,w-.038),.101,n++);
+        else if(name==='backspace')drawKeyArrow(gx+32,gy+31,Math.PI,14);
+        else if(arrowAngle.has(name))drawKeyArrow(gx+32,gy+31,arrowAngle.get(name));
+        else if(name==='Tab'){
+          gctx.font='700 21px system-ui';gctx.textAlign='center';gctx.fillText('Tab',gx+32,gy+19,50);gctx.textAlign='start';
+        }
+        else{gctx.fillText(name,gx+8,gy+9,50);if(ru){gctx.font='700 21px system-ui';gctx.fillText(ru,gx+31,gy+31,26);}}
+        labelQuad(x,y+(.069+(5-j)*.002)*.5+.0015,z,name==='⎯'?.29:Math.min(.109,w-.034),.108,n++);
       }
     }
     const cell=176;gctx.fillStyle='#c2cbd5';gctx.font='bold 15px system-ui';gctx.fillText('Flame',7,11*64+10,52);gctx.font='7px monospace';gctx.fillText('KEYBOARD',7,11*64+30,52);gctx.fillText('USB-C',7,11*64+43,52);
@@ -516,7 +539,9 @@
     add(new T.CylinderGeometry(.074,.077,.061,30),kbKnob,0,.036,0,kbDial,false);
     add(new T.CylinderGeometry(.067,.071,.008,30),kbFrame,0,.069,0,kbDial,false);
     for(let i=0;i<30;i++){const a=i/30*2*Math.PI;const rib=cube(.005,.051,.011,Math.sin(a)*.075,.034,Math.cos(a)*.075,kbRubber,kbDial);rib.rotation.y=a;}
-    cube(.009,.002,.025,.025,.075,-.033,kbRing,kbDial);
+    // The top dial mark is a physical inlay, independent of the RGB ring.
+    const dialTick=cube(.011,.002,.024,.021,.074,-.039,color(0xc5c0b9),kbDial);
+    dialTick.rotation.y=-.49;
     const portZ=-kbD*.5;const connector=blk(.096,.018,.041,0,.062,portZ-.005,kbSilver,.006);
     blk(.068,.022,.021,0,.063,portZ-.015,kbRubber,.006);
 
