@@ -1,0 +1,263 @@
+<!doctype html><html lang="ru"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>Shorts · Стрим → ролики</title><style>:root{color-scheme:dark;--bg:#0f0f0e;--text:#d6d2c9;--bright:#f1ede4;--dim:#a09b91;--wait:#878277;--gold:#e3c989;--green:#93c47d;--blue:#6fc3d2;--red:#e06c62;--line:#3a3833;--bar:#34322d;--grid:minmax(0,1fr);background:var(--bg);color:var(--text);font:13px/1.53 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#term{max-width:1180px;min-height:100dvh;margin:0 auto;padding:clamp(12px,2.4vw,27px);overflow-wrap:anywhere}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.brand{font-size:clamp(13px,1.9vw,19px);color:var(--bright);font-weight:750;margin:0}.brand-stick{color:var(--gold);padding-right:7px}.meta{color:var(--dim);text-align:right;font-size:12px}.dim{color:var(--dim)}.gold{color:var(--gold)}.good{color:var(--green)}.blue{color:var(--blue)}.bad{color:var(--red)}
+.env{margin:0 0 17px;font-size:12px}.keyrail{display:flex;flex-wrap:wrap;gap:7px 14px;margin:12px 0}
+.key{display:inline-flex;align-items:center;gap:7px;min-height:37px;border:1px solid transparent;border-radius:4px;padding:3px 6px;background:none;color:var(--text);text-align:left}
+.key:hover:not(:disabled){background:#211f1a;border-color:var(--line)}
+.key kbd{font:inherit;line-height:1.55;white-space:nowrap;display:inline-block;padding:0 7px;background:#2a2823;border-radius:2px}
+.key.primary{color:var(--gold)}.key.primary kbd{font-weight:750;background:#3a3326}
+.prompt{margin:13px 0;color:var(--bright);display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}.prompt strong::before{content:'› ';color:var(--gold)}
+h2{font-size:14px;color:var(--bright);margin:14px 0 7px}p{margin:4px 0 8px}strong{font-weight:750}
+.scrolltable{margin:8px 0 14px;min-width:0;overflow:auto;scrollbar-color:#514b3d #151410}
+table{width:100%;border-collapse:collapse;min-width:470px}th,td{text-align:left;padding:6px 6px;font-weight:400}thead tr{border-bottom:1px solid var(--line);color:var(--dim)}tbody td:first-child{color:var(--bright);font-weight:650}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.titlecell{max-width:min(40vw,390px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.table-button{border:0;background:transparent;padding:0;text-align:left;color:inherit}.table-button:hover{text-decoration:underline;color:var(--gold)}.clip-picked td{background:#1b1913}.clip-wait td{color:var(--wait)}.clip-ready td:first-child{color:var(--green)}.clip-running td:first-child{color:var(--gold)}
+.steps{list-style:none;padding:0;margin:6px 0 13px}.step{padding:3px 0;color:var(--wait)}.step-heading{display:grid;grid-template-columns:2ch 2.5ch minmax(16ch,21ch) minmax(0,1fr) 6ch;gap:4px;align-items:baseline}.step-title{font-weight:650}.step-time{text-align:right;color:var(--dim)}.step.done .symbol{color:var(--green)}.step.done .step-title{color:var(--text)}.step.done .step-detail{color:var(--dim)}.step.running .symbol{color:var(--gold)}.step.running .step-title,.step.running .step-detail{color:var(--bright)}.step-sub{margin:5px 0 4px 6ch;padding:0;color:var(--dim)}.step-sub em{color:var(--text)}
+.progress{display:flex;align-items:center;gap:9px;min-height:20px;flex-wrap:wrap;color:var(--text)}
+.bar{display:inline-block;position:relative;width:min(17ch,38vw);height:5px;background:var(--bar);color:var(--gold);border-radius:1px}
+.bar>span{display:block;height:100%;background:currentColor;border-radius:inherit}.bar.good{color:var(--green)}.mini{width:8ch}
+.report{border:1px solid var(--green);padding:10px 12px;margin:8px 0 14px;color:var(--green)}.report p{margin:0}.summary-meta{display:grid;grid-template-columns:minmax(10ch,16ch) auto;max-width:420px;gap:1px 9px;margin:6px 0 9px;color:var(--dim)}
+.message{color:var(--gold);min-height:1.5em;margin:4px 0}
+#sDialog{position:fixed;inset:0;margin:auto;padding:0;width:min(600px,calc(100% - 24px));max-height:calc(100dvh - 24px);background:#181714;color:var(--text);border:1px solid #6f634b;border-radius:4px;overflow:hidden}
+#sDialog[open]{display:flex;flex-direction:column}#sDialog::backdrop{background:#0009}
+.dh,.da{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;gap:9px;flex:none}.dh{border-bottom:1px solid var(--line)}.da{border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}
+.dh h2{margin:0}.dh button{border:1px solid var(--line);border-radius:3px;width:44px;height:44px;background:transparent;color:var(--bright);font-size:22px}
+.dh button:hover{border-color:var(--gold)}
+#sBody{padding:9px 10px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#sBody textarea{min-height:160px;width:100%;background:#0f0f0e;border:1px solid var(--line);padding:7px;resize:vertical}
+@media(max-width:620px){
+ .top{gap:5px;flex-wrap:wrap}.meta{text-align:left}.env{margin-bottom:10px}
+ .step-heading{grid-template-columns:1.7ch 2ch minmax(0,1fr) auto;gap:2px}.step-title{grid-column:3}.step-detail{grid-row:2;grid-column:3/-1}.step-time{grid-column:4;grid-row:1}.step-sub{margin-left:4ch}
+ .keyrail{gap:4px 7px}.key{min-height:40px;padding-inline:4px;font-size:12px}
+ #term{font-size:12px}
+}
+</style></head>
+<body><main id="term" aria-label="Терминал Shorts"></main>
+<dialog id="sDialog" aria-labelledby="sTitle"><div class="dh"><h2 id="sTitle"></h2><button id="sClose" type="button" aria-label="Закрыть окно" title="Закрыть окно">×</button></div><div id="sBody"></div><div id="sActions" class="da"></div></dialog>
+<script>(()=>{
+'use strict';
+const by=id=>document.getElementById(id);
+const term=by('term'),dlg=by('sDialog');
+const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
+const make=(tag,cls,...kids)=>{const a=el(tag,'',cls);a.append(...kids);return a;};
+const cmd=(key,label,fn,primary=false)=>{
+ const b=make('button','key'+(primary?' primary':''),el('kbd',key),el('span',label));
+ b.type='button';b.onclick=fn;b.setAttribute('aria-label',label);return b;
+};
+const streams=[
+ {id:'DEMO-01',date:'25.11.2026',title:'Вечерние новости · пример',done:0},
+ {id:'DEMO-02',date:'24.11.2026',title:'Новости и ответы на вопросы · пример',done:8}
+];
+const fixtures=[
+ ['Что произошло за день','12:04','0:44'],['Почему об этом спорят','19:28','0:56'],
+ ['Цифры за неделю','28:15','0:39'],['Разбор новости без спешки','33:06','1:14'],
+ ['Что изменилось и почему','45:11','0:53'],['Ответ на вопрос зрителя','57:32','0:48'],
+ ['Неочевидная деталь истории','1:12:07','0:51'],['Главный вывод эфира','1:24:09','1:03'],
+ ['Ещё один ответ зрителю','1:26:10','0:41']
+];
+const steps=[
+ ['Скачивание','1:44:42 скачано · новости кончились на 1:26:54 · MP4',577],
+ ['Распознавание','Распознан звук за 105 мин эфира',521],
+ ['Донаты','25 донатов из 27 кандидатов',38],
+ ['Новости','12:00–1:28:00 · 1 ч 16 мин',44],
+ ['Выбор кусков','Claude предложил 8 роликов',142],
+ ['Сборка','Собраны вертикальные ролики с субтитрами',432]
+];
+let screen='menu',stream=streams[0],phase=0,phaseTick=0,paused=false,timer=null,clipTick=0,clipStart=0,clips=[],selected=0,opener=null,liveActions={},menuMessage='',resultNote='';
+function wipeClock(){if(timer!==null)clearInterval(timer);timer=null;}
+function sec(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+function say(t){const note=by('shortsMsg');if(note)note.textContent=t;else resultNote=t;}
+function pop(title,body,actions=[]){
+ by('sTitle').textContent=title;by('sBody').replaceChildren(body instanceof Node?body:el('p',body));
+ by('sActions').replaceChildren(cmd('Esc','Закрыть',()=>dlg.close()),...actions);
+ if(!dlg.open){opener=document.activeElement;dlg.showModal();}by('sClose').focus({preventScroll:true});
+}
+by('sClose').onclick=()=>dlg.close();
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dlg.close();}});
+dlg.addEventListener('cancel',e=>{e.preventDefault();dlg.close();});
+dlg.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
+function top(title,meta=''){const name=el('h1',title,'brand'),stick=el('span','▌','brand-stick');stick.setAttribute('aria-hidden','true');name.prepend(stick);return make('header','top',name,el('span',meta||'Shorts · демо CLI','meta'));}
+function bind(action,key,label,fn,primary=false){liveActions[action]=fn;return cmd(key,label,fn,primary);}
+function bar(p,good=false,mini=false){
+ const wrap=el('span','','bar'+(good?' good':'')+(mini?' mini':''));wrap.setAttribute('aria-hidden','true');
+ const fill=el('span');fill.style.width=Math.max(0,Math.min(100,p))+'%';wrap.append(fill);return wrap;
+}
+function table(headers,rows){
+ const t=el('table'),h=el('thead'),r=el('tr'),b=el('tbody');
+ headers.forEach((v,i)=>{const a=el('th',v,(i>1&&v!=='Статус'?'num':''));a.scope='col';r.append(a);});h.append(r);
+ rows.forEach(([cls,...cells])=>{
+  const tr=el('tr','',cls);
+  cells.forEach(([value,c])=>{const td=el('td','',c||'');if(value instanceof Node)td.append(value);else td.textContent=value;tr.append(td);});
+  b.append(tr);
+ });
+ t.append(h,b);return make('div','scrolltable',t);
+}
+function pickMenu(note=''){
+ wipeClock();screen='menu';menuMessage=note;render();
+}
+function menu(){
+ term.append(top('Стрим → ролики'),el('p','ffmpeg · Claude · видеокарта · место  /  без запуска в демо','env dim'));
+ const row=make('div','keyrail',
+  bind('enter','Enter','Последний стрим',()=>start(streams[0]),true),
+  bind('v','V','Выбор стрима',()=>by('stream-0').focus()),
+  bind('q','Q','Выход из демо',quit)
+ );
+ term.append(row,el('p',streams[0].date+' · '+streams[0].title,'dim'),el('h2','Стримы'));
+ const rows=streams.map((s,i)=>{
+  const link=el('button',s.title,'table-button');link.type='button';link.id='stream-'+i;link.onclick=()=>start(s);
+  return ['', [s.date,''],[link,'titlecell'],[String(s.done)+'/8','num'],['0/8','num']];
+ });
+ term.append(table(['Дата','Название','Готово','Залито'],rows),el('p',menuMessage,'gold'),el('p','Демо: монтаж, скачивание и публикация не запускаются.','dim'));
+}
+function quit(){wipeClock();screen='exit';render();}
+function start(s){
+ wipeClock();stream=s;phase=0;phaseTick=0;paused=false;clipTick=0;clipStart=0;selected=0;
+ clips=fixtures.slice(0,8).map(([name,at,len],i)=>({id:i,name,at,len,done:false}));screen='pipeline';render();schedule();
+}
+function schedule(){
+ wipeClock();if(!paused&&['pipeline','build'].includes(screen))timer=setInterval(advance,260);
+}
+function advance(){
+ if(screen==='pipeline'){
+  phaseTick++;
+  if(phaseTick>=4){
+   phase++;phaseTick=0;
+   if(phase===5){wipeClock();screen='review';render();return;}
+  }
+  updateLive();
+ }else if(screen==='build'){
+  clipTick++;
+  if(clipTick>=2){const current=clips[clipStart];if(current)current.done=true;clipStart++;clipTick=0;
+   if(clipStart>=clips.length){wipeClock();screen='result';stream.done=clips.length;render();return;}
+  }
+  updateLive();
+ }
+}
+function beginBuild(from=0){
+ wipeClock();paused=false;clipStart=from;clipTick=0;screen='build';
+ clips.forEach((c,i)=>{if(i>=from)c.done=false;});
+ render();schedule();
+}
+function stepInfo(i){
+ if(i<phase||screen==='result'||(screen==='build'||screen==='review')&&i<5)return ['done','✓',steps[i][1],sec(steps[i][2])];
+ if(i!==phase||screen==='review')return ['wait','○','', ''];
+ const spin=['⠋','⠙','⠹','⠸'][phaseTick%4],text=[
+ 'Качаю с начала, пока идут новости','Распознаю звук · кусок '+(phaseTick+1)+' из 6',
+ 'Проверяю кандидатов в донаты','Сверяю границы выпуска новостей','Выбираю фрагменты','Собираю вертикальные ролики'
+ ];
+ return ['running',paused?'Ⅱ':spin,text[i],''];
+}
+function stepRow(i){
+ const [state,symbol,detail,time]=stepInfo(i);
+ const node=make('li','step '+state,make('div','step-heading',el('span',symbol,'symbol'),el('span',String(i+1).padStart(2,'0'),'step-n'),el('span',steps[i][0],'step-title'),el('span',detail,'step-detail'),el('span',time,'step-time')));
+ if(state==='running'&&screen==='pipeline'){
+  const p=[15,37,62,78][phaseTick],parts=[
+   ['47:20','1:02:19','1:16:33','1:21:52'][phaseTick]+' скачано · новости идут · проверка через '+[44,40,36,32][phaseTick]+' с',
+   p+'% · '+['0:16:00','0:39:00','1:02:20','1:21:40'][phaseTick]+' / 1:44:44',
+   p+'% · проверка таймкодов',p+'% · поиск границ новостей',p+'% · проверка длины и концов'
+  ];
+  const area=el('div','','step-sub');
+  if(i===0)area.append(el('span',parts[0]));
+  else area.append(make('div','progress',bar(p),el('span',parts[i])));
+  if(i===1)area.append(el('em','Последняя фраза: «А теперь перейдём к следующей новости»'));
+  node.append(area);
+ }
+ if(i===4&&screen==='review')node.append(make('div','step-sub',el('p','✓ концы дослушаны · продлены 3 ролика','good'),el('p','✓ сверено с постами @yep_news · 11 правок в 3 роликах','good')));
+ return node;
+}
+function clipTable(){
+ const rows=clips.map((c,i)=>{
+  const running=screen==='build'&&i===clipStart, ready=c.done, state=ready?'✓ готов':running?'⠙ '+(clipTick?'52% субтитры':'21% кадрирование'):'○ в очереди';
+  const desc=make('div','progress',el('span',state));
+  if(screen==='build')desc.prepend(bar(ready?100:running?(clipTick?52:21):0,ready,true));
+  const title=el('span',c.name);title.title=c.name;
+  return [(ready?'clip-ready':running?'clip-running':screen==='build'?'clip-wait':''),
+   [String(i+1).padStart(2,'0'),''],[title,'titlecell'],[c.at,'num'],[c.len,'num'],[desc,'']];
+ });
+ return table(['№','Ролик','Начало','Длина','Статус'],rows);
+}
+function pipeline(){
+ term.append(top(stream.title,stream.id+' · '+stream.date));
+ const check=el('ol','','steps');check.id='stepsLive';term.append(check);
+ const live=el('div');live.id='clipLive';term.append(live);updateLive();
+ if(screen==='review'){
+  const controls=make('div','keyrail',
+   bind('enter','Enter','Собрать ролики',()=>beginBuild(),true),
+   bind('n','N','Не собирать',()=>pickMenu('Сборка не запускалась.')),
+   bind('e','E','Правки субтитров',()=>pop('Правки субтитров',el('p','Учебный пример: исправлено 11 мест в 3 роликах. Правки слов и знаков препинания проверены до сборки.')))
+  );
+  term.append(make('div','prompt',el('strong','Собрать '+clips.length+' роликов?'),el('span','Пример: ~10 мин · в демо несколько секунд','dim')),controls);
+ }else{
+  const doPause=()=>{paused=!paused;schedule();const b=by('pauseBtn');b.querySelector('span').textContent=paused?'Продолжить':'Пауза';b.setAttribute('aria-label',paused?'Продолжить':'Пауза');updateLive();};
+  const b=bind(' ','Пробел',paused?'Продолжить':'Пауза',doPause);b.id='pauseBtn';
+  term.append(make('div','keyrail',b,bind('n','N','В меню',()=>pickMenu('Демо остановлено. Файлы не создавались.'))));
+ }
+}
+function updateLive(){
+ const check=by('stepsLive'),live=by('clipLive');if(!check||!live)return;
+ check.replaceChildren(...steps.map((_,i)=>stepRow(i)));
+ if(screen==='review'||screen==='build')live.replaceChildren(clipTable());
+ if(screen==='build'){
+  const progress=Math.floor(((clipStart+clipTick/2)/clips.length)*100);
+  live.append(make('div','progress',el('strong','Всего'),bar(progress),el('span',progress+'% · '+clips.filter(c=>c.done).length+' из '+clips.length+' готово')));
+ }
+}
+function choose(title,action,apply){
+ const s=el('select');s.setAttribute('aria-label','Выбери ролик');clips.forEach((c,i)=>s.add(new Option(String(i+1).padStart(2,'0')+' · '+c.name,String(i))));s.value=String(Math.min(selected,clips.length-1));
+ pop(title,make('div','prompt',el('span','Выбери ролик:'),s),[cmd('Enter',action,()=>{selected=Number(s.value);dlg.close();apply(selected);},true)]);
+}
+function texts(){
+ const a=el('textarea');a.readOnly=true;a.setAttribute('aria-label','Тексты роликов');
+ a.value=clips.map((c,i)=>(i+1)+'. '+c.name+' · '+c.len+'\n#shorts #новости').join('\n\n');
+ const note=el('p','Текст можно выделить и скопировать.','dim');note.setAttribute('role','status');
+ const button=cmd('C','Копировать текст',async()=>{
+  a.focus();a.select();let copied=false;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(a.value);copied=true;}}catch{}
+  if(!copied){try{copied=document.execCommand('copy');}catch{}}
+  note.textContent=copied?'Текст скопирован.':'Текст выделен. Нажми Ctrl+C, чтобы скопировать.';
+ },true);
+ pop('Тексты роликов',make('div','',a,note),[button]);
+}
+function result(){
+ term.append(top(stream.title,stream.id+' · '+stream.date));
+ const n=clips.length, box=make('div','report',el('strong','✓ Готово за 29 мин · '+n+' роликов в примере'),el('p','Учебный прогон · видеофайлы не создавались.'));
+ term.append(box);
+ const per=el('div','','summary-meta');
+ steps.forEach(([title,_,t])=>per.append(el('span',title),make('span','progress',bar(t/577*100,true),el('span',sec(t)))));
+ term.append(per,el('p','Папка примера: streams/'+stream.id+'/shorts/','dim'),clipTable(),el('p','Собрано '+n+'/'+n+' · залито 0/'+n,'dim'));
+ const more=()=>{
+  if(clips.some(c=>c.id===8)){say('Добавочный пример уже в списке.');return;}
+  const [name,at,len]=fixtures[8];clips.push({id:8,name,at,len,done:false});beginBuild(clips.length-1);
+ };
+ const redo=()=>{if(n)choose('Пересобрать в демо','Пересобрать',i=>{
+  clips[i].done=false;
+  screen='single';render();
+  timer=setTimeout(()=>{timer=null;clips[i].done=true;resultNote='✓ Ролик пересобран в демо.';screen='result';render();},650);
+ });};
+ const del=()=>{if(n)choose('Убрать ролик из списка демо','Убрать',i=>{clips.splice(i,1);resultNote='Ролик убран только из демонстрационного списка.';render();});};
+ const folder=()=>pop('Папка примера',el('pre','streams/'+stream.id+'/shorts/\n'+clips.map((_,i)=>'short_'+String(i+1).padStart(2,'0')+'.mp4 · пример').join('\n')));
+ const rail=make('div','keyrail',bind('c','C','Тексты роликов',texts,true),bind('a','A','Ещё ролики',more),bind('r','R','Пересобрать',redo),bind('d','D','Убрать из списка',del),bind('p','P','Папка',folder),bind('enter','Enter','Меню',()=>pickMenu()),bind('q','Q','Выход из демо',quit));
+ const msg=el('p',resultNote,'message');msg.id='shortsMsg';msg.setAttribute('role','status');
+ term.append(rail,msg);resultNote='';
+}
+function render(){
+ liveActions={};term.dataset.screen=screen;term.replaceChildren();
+ if(screen==='menu')menu();
+ else if(['pipeline','review','build'].includes(screen))pipeline();
+ else if(screen==='result')result();
+ else if(screen==='single')term.append(top('Пересборка ролика',stream.id),make('div','progress',bar(52),el('p','Пересборка учебного ролика…')));
+ else term.append(top('Стрим → ролики'),el('p','Демо завершено. Ничего не отправлялось.'),make('div','keyrail',bind('enter','Enter','Вернуться в меню',()=>pickMenu(),true)));
+}
+document.addEventListener('keydown',e=>{
+ if(dlg.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches('input,textarea,select'))return;
+ const vk={MainEnter:'enter',Enter:'enter',NumpadEnter:'enter',Space:' ',KeyV:'v',KeyQ:'q',KeyE:'e',KeyN:'n',KeyC:'c',KeyA:'a',KeyR:'r',KeyD:'d',KeyP:'p'};
+ const k=vk[e.code]||e.key.toLowerCase(),fn=liveActions[k];if(!fn)return;
+ if(e.target.closest('button')&&(k==='enter'||k===' '))return;
+ e.preventDefault();fn();
+});
+render();
+})();
+</script></body></html>

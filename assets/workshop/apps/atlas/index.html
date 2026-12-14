@@ -1,0 +1,235 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>ATLAS · учебное демо</title><style>:root{color-scheme:dark;font:13px/1.48 system-ui,sans-serif;color:#d9e8f3;background:#111b26;--border:#354b61}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #9edcfe;outline-offset:2px}
+.atlasTop,.line,.modes,.atlasTop nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.atlasTop{padding:9px 12px;border-bottom:1px solid #3a526a;background:#192733}.atlasTop strong{color:#a7e0e5}.state{margin-left:auto;color:#bfd0de}.badge{margin-right:6px}.nav-tab,.btn,select,input:not([type=checkbox]){background:#1c2b3a;border:1px solid #49637d;border-radius:6px;padding:6px 9px;min-height:37px}.nav-tab:hover,.btn:hover,.btn.active,.nav-tab.active{background:#2b4662}.primary{background:#2469a8}.nav-tab{background:transparent}.view{display:none}.view.active{display:block}.line{padding:7px 10px;border-bottom:1px solid #364a5c}progress{max-width:100%;height:13px;accent-color:#70aef9}
+.columns{display:grid;grid-template-columns:235px minmax(0,1fr);gap:0;position:relative}.resources{border-right:1px solid #354b61;padding:8px;max-height:70vh;overflow:auto}.editor{min-width:0;padding:8px 14px}.loc-editor{max-height:62vh;overflow:auto;padding-right:4px}.context{display:none;background:#1a2939;padding:12px;border-left:1px solid #49637d;position:absolute;min-width:220px;width:min(330px,90%);top:0;right:0;z-index:3;box-shadow:-5px 5px 25px #0007}.context-open .context{display:block}
+.loc-item,.loc-tree-folder-header{display:flex;align-items:center;gap:6px;text-align:left;width:100%;min-height:37px;background:none;border:1px solid transparent;border-radius:6px;padding:5px 6px}.loc-item:hover,.loc-item.active{background:#214264;border-color:#629cd7}.loc-item-status{margin-left:auto;font-size:11px;color:#c5d3e2}.loc-tree-folder-header{background:#213142}.loc-tree-children{padding:4px 0 4px 5px}.loc-tree-count{margin-left:auto}.loc-tree-caret.expanded{transform:rotate(90deg)}
+.eyebrow,.field-label,.entry-technical{color:#a9bdd0;font-size:12px}.entry-title{margin:3px 0 5px}.entry-summary,.loc-text-runtime-summary,.loc-field-grid,.loc-sprite-previews,.demo-tool{display:flex;gap:10px;flex-wrap:wrap}.loc-text-runtime-summary{margin:7px 0;padding:7px;border:1px solid #354b61}.loc-text-runtime-summary strong{display:block}.loc-field{display:block;margin:7px 0}.loc-field>span{display:block}.loc-field-grid .loc-field{min-width:140px}.loc-field textarea{width:100%;background:#162331;border:1px solid #49637d;border-radius:6px;padding:6px}.demo-output{flex-basis:100%}.detail-preview{padding:12px;border:1px dashed #49637d;min-width:130px}.demo-sprite{color:#f5e2a8}.workflow{border-top:1px solid #364a5c}
+.secondary{padding:15px}.demo-qa-row{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:5px;border-bottom:1px solid #364a5c}.muted{color:#a9bdd0}
+dialog{inset:0;position:fixed;margin:auto;width:min(580px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid #49637d;background:#182637;color:inherit;border-radius:8px;overflow:hidden;padding:0}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0009}.dialogHead,.dialogFoot{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:8px 11px;flex:none}.dialogHead{border-bottom:1px solid #49637d}#demoTitle{margin:0;font-size:17px}#demoBody{overflow:auto;min-height:0;padding:4px 11px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:670px){.columns{display:block}.resources{max-height:225px;border-right:0;border-bottom:1px solid #354b61}.loc-editor{max-height:none;overflow:visible}.atlasTop{align-items:flex-start}.state{margin-left:0}.nav-tab,.btn,select,input{max-width:100%}}
+</style></head><body>
+<header class="atlasTop"><strong>ATLAS · демо</strong><nav aria-label="Разделы ATLAS"><button type="button" class="nav-tab active" data-view="localization">Локализация</button><button type="button" class="nav-tab " data-view="build">Сборка</button><button type="button" class="nav-tab " data-view="qa">QA</button><button type="button" class="nav-tab " data-view="settings">Настройки</button><button type="button" class="nav-tab " data-view="dashboard">Дашборд</button></nav><div class="state"><span id="mode-toggle"></span><span id="status-badge"></span></div></header>
+<main id="view-localization" class="view active"><div class="loc-layout">
+<div class="line"><div class="modes" role="radiogroup" aria-label="Тип ресурсов"><button type="button" role="radio" data-loc-mode="text" aria-checked="true" class="btn active">Текст</button><button type="button" role="radio" data-loc-mode="png" aria-checked="false" class="btn ">PNG / спрайты</button></div><button type="button" class="btn primary" id="loc-text-scan-btn">Загрузить пример TEXT</button><button type="button" class="btn primary" id="loc-png-scan-btn" hidden>Загрузить примеры PNG</button><input id="loc-search" type="search" aria-label="Поиск по ресурсам" placeholder="Поиск по JP, RU и спрайтам"><div id="loc-progress"></div></div><div class="line"><div id="loc-png-actions" hidden><select id="loc-export-mode" aria-label="Режим экспорта JP PNG" ><option value="all">Все PNG</option><option value="untranslated">Непереведённые</option><option value="category">Текущая категория</option><option value="selected">Выбранный</option></select><button type="button" class="btn" id="loc-batch-export">Экспорт JP</button><button type="button" class="btn" id="loc-batch-import">Импортировать папку RU</button><button type="button" class="btn" id="loc-open-jp">Открыть папку JP</button><button type="button" class="btn" id="loc-open-ru">Открыть папку RU</button></div><select id="loc-filter-status" aria-label="Статус перевода" ><option value="all">Все статусы</option><option value="UNTRANSLATED">Не переведён</option><option value="DRAFT">Черновик</option><option value="TRANSLATED">Переведён</option><option value="REVIEW">На проверке</option><option value="READY">Готов</option><option value="IGNORED">Игнорируется</option><option value="BROKEN">Ошибка</option></select><select id="loc-filter-png-workload" aria-label="Классификация PNG" hidden><option value="all">Все PNG</option><option value="requires">Нужен перевод</option><option value="no">Есть перевод</option><option value="review">На проверке</option></select><select id="loc-filter-category" aria-label="Категория" ><option value="all">Все категории</option></select><select id="loc-filter-screen" aria-label="Экран обнаружения" ><option value="all">Все экраны</option><option value="port">Порт</option><option value="fleet">Флот</option><option value="supply">Снабжение</option><option value="repair">Ремонт</option><option value="sortie">Выход в море</option><option value="unknown">Не определён</option></select><select id="loc-filter-extra" aria-label="Дополнительный фильтр" ><option value="all">Без доп. фильтра</option><option value="warnings">С предупреждениями</option><option value="overflow">Вероятное переполнение</option><option value="text_update_new">Новые строки</option><option value="text_update_changed">Изменённые</option><option value="translation_memory">Память переводов</option></select><button type="button" class="btn" id="loc-context-toggle">Контекст</button></div>
+<div class="columns"><aside class="resources" aria-label="Список ресурсов"><p>Ресурсы <span id="loc-list-count"></span></p><div id="loc-nav-mode-switch" class="modes" role="radiogroup" aria-label="Вид списка"><button type="button" role="radio" data-loc-nav-mode="screens" aria-checked="true" class="btn active">По экранам</button><button type="button" role="radio" data-loc-nav-mode="flat" aria-checked="false" class="btn ">Все строки</button></div><div id="loc-entry-list"></div><div id="loc-entry-tree" hidden></div></aside>
+<section class="editor"><p class="eyebrow">Редактор перевода</p><div id="loc-editor" class="loc-editor"></div></section>
+<aside class="context"><h3>Контекст и QA</h3><button type="button" class="btn" id="loc-context-close">Закрыть контекст</button><div id="loc-context"></div></aside></div>
+<div class="line workflow"><button type="button" class="btn" id="loc-prev">Назад</button><button type="button" class="btn primary" id="loc-save">Сохранить</button><span id="loc-save-state" role="status"></span><button type="button" class="btn" id="loc-review">На проверку</button><button type="button" class="btn" id="loc-approve">Подтвердить</button><button type="button" class="btn" id="loc-ignore">Игнорировать</button><button type="button" class="btn" id="loc-next">Далее</button></div></div></main>
+<main id="view-build" class="view secondary"><h2>Центр сборки RU</h2><p id="build-stats"></p><div class="line"><button type="button" class="btn" id="build-run-btn">Собрать RU-патч</button><button type="button" class="btn" id="build-validate-btn">Проверить</button><button type="button" class="btn" id="build-apply-btn">Пример применения</button><button type="button" class="btn" id="build-open-btn">Показать результат</button><button type="button" class="btn" id="build-launch-btn">Демо вместо запуска игры</button><button type="button" class="btn" id="build-refresh-btn">Ручное обновление кэша</button></div><h3>Журнал сборки</h3><pre id="build-log" role="status">Учебный RU-патч готов к сборке.</pre></main>
+<main id="view-qa" class="view secondary"><h2>Технический QA</h2><button type="button" class="btn" id="qa-refresh-btn">Обновить</button><div id="qa-list"></div></main>
+<main id="view-settings" class="view secondary"><h2>Настройки</h2><h3>Пути</h3><p id="settings-paths"></p><label><input id="settings-ru-patch" type="checkbox"> RU-патч <span id="settings-ru-status">OFF</span></label><div class="line"><button type="button" class="btn primary" id="settings-export-btn">Экспорт переводов</button><button type="button" class="btn" id="settings-import-btn">Импорт переводов</button></div><h3>Локальное обновление</h3><p id="settings-current-build"></p><p id="settings-update-source"></p><p id="settings-local-update-status"></p><button type="button" class="btn" id="settings-update-check-btn">Проверить обновления</button></main>
+<main id="view-dashboard" class="view secondary"><h2>Дашборд</h2><h3 id="admiral-name"></h3><p id="admiral-level"></p><p>Топливо: <span id="res-fuel"></span></p><p>Боеприпасы: <span id="res-ammo"></span></p><p>Сталь: <span id="res-steel"></span></p><p>Бокситы: <span id="res-bauxite"></span></p><p>Экран: <span id="screen-ru"></span></p><p>Контекст: <span id="screen-id"></span></p><p>Ремонт: <span id="repair-timer"></span></p><p>Состояние: <span id="repair-detail"></span></p><p>Обновление: <span id="updated-at"></span></p><ul id="button-hints"></ul></main>
+<dialog id="demoDialog" aria-labelledby="demoTitle"><div class="dialogHead"><h2 id="demoTitle"></h2><button type="button" class="btn" id="demoCloseX">×</button></div><div id="demoBody"></div><div class="dialogFoot"><button type="button" class="btn" id="demoClose">Закрыть</button></div></dialog><script>(()=>{
+'use strict';
+const by=id=>document.getElementById(id);
+const one=(s,r=document)=>r.querySelector(s), all=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(tag,cls='',str='')=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=str;return n;};
+const button=(txt,fn,cls='btn')=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b;};
+const labels={UNTRANSLATED:'Не переведён',DRAFT:'Черновик',TRANSLATED:'Переведён',REVIEW:'На проверке',READY:'Готов',IGNORED:'Игнорируется',BROKEN:'Ошибка'};
+const screen={port:'Порт',fleet:'Флот',supply:'Снабжение',repair:'Ремонт',sortie:'Выход в море',unknown:'Не удалось определить'};
+const entries=[
+ {id:'demo.port.welcome',jp:'おかえりなさい、提督！',ru:'С возвращением, адмирал!',s:'port',cat:'Реплики',state:'READY',ctx:'Приветствие при возвращении в порт.',max:33,seen:7},
+ {id:'demo.fleet.organize',jp:'編成',ru:'Состав флота',short:'Состав',s:'fleet',cat:'Кнопки',state:'READY',ctx:'Кнопка выбора кораблей во флоте.',max:14,seen:12},
+ {id:'demo.fleet.count',jp:'第3艦隊',ru:'Флот №$1',s:'fleet',cat:'Кнопки',state:'REVIEW',kind:'REGEX',pattern:'^第(\\d+)艦隊$',ctx:'Номер флота меняется. Проверь на строке 第5艦隊.',max:16,seen:6},
+ {id:'demo.supply.title',jp:'補給',ru:'Пополнение припасов',s:'supply',cat:'Заголовки',state:'DRAFT',ctx:'Короткая подпись над списком снабжения.',max:15,seen:4},
+ {id:'demo.repair.start',jp:'入渠開始',ru:'',s:'repair',cat:'Кнопки',state:'UNTRANSLATED',ctx:'Кнопка начала ремонта в доке.',max:17,seen:3},
+ {id:'demo.sortie.confirm',jp:'出撃しますか？',ru:'Выйти в море?',s:'sortie',cat:'Реплики',state:'TRANSLATED',ctx:'Подтверждение перед выходом в море.',max:22,seen:5},
+ {id:'demo.png.port',asset:'port_label.demo.png',jp:'母港',ru:'ПОРТ',s:'port',cat:'Интерфейс',state:'READY',ctx:'Демонстрационная плашка. Не игровой файл.',max:12},
+ {id:'demo.png.repair',asset:'repair_button.demo.png',jp:'入渠',ru:'',s:'repair',cat:'Интерфейс',state:'UNTRANSLATED',ctx:'Демонстрационная кнопка. Можно импортировать пример RU.',max:12}
+];
+let liveView='localization',mode='text',nav='screens',selected=entries[0],dirty=false,draft=null,manifest='',validated=false,applied=false,scan=0;
+const openGroups=new Set(Object.keys(screen));
+const opt=(str,value)=>new Option(str,value);
+const normalize=str=>(str||'').trim().toLocaleLowerCase('ru');
+function say(s){by('loc-save-state').textContent=s;}
+function editableFields(){return draft||selected;}
+let dialogOpener=null;
+function openDialog(title,content){
+ const p=by('demoDialog');by('demoTitle').textContent=title;
+ const body=by('demoBody');body.replaceChildren(content instanceof Node?content:el('p','',content));body.scrollTop=0;
+ if(!p.open){dialogOpener=document.activeElement;p.showModal();}
+ by('demoCloseX').focus({preventScroll:true});
+}
+const named=(txt,n)=>{const label=el('label','loc-field');label.append(el('span','field-label',txt),n);return label;};
+function area(text,desc,lines=2){
+ const n=el('textarea');n.rows=lines;n.value=text||'';n.setAttribute('aria-label',desc);n.maxLength=480;return n;
+}
+function save(state=null){
+ if(!selected)return;
+ const e=editableFields();
+ if(state==='READY'&&!e.ru?.trim()){say('Сначала введи русский перевод');return;}
+ if(e.kind==='REGEX'){
+  const fail=match(e,e.jp);
+  if(fail.error){say(fail.error);return;}
+ }
+ Object.assign(selected,e);
+ if(state)selected.state=state;
+ else if(selected.ru&&selected.state==='UNTRANSLATED')selected.state='DRAFT';
+ dirty=false;draft=null;manifest='';validated=false;applied=false;
+ render();say('Сохранено в демо до закрытия');
+}
+function pick(e){
+ if(!e)return;draft=null;dirty=false;selected=e;render();say('Учебный пример');
+}
+function warn(e){return !!(e.ru&&e.ru.length>e.max);}
+function match(e,str){
+ if(!e.ru)return {value:'Перевод пока не задан'};
+ if(e.kind!=='REGEX')return {value:str===e.jp?e.ru:'Нет точного совпадения'};
+ const p=e.pattern||'';
+ if(p.length>100||!p||/\([^)]*[+*{][^)]*\)[+*{?]|(\.\*.*){2}|\\[1-9]/.test(p))return {error:'Шаблон пустой или слишком сложный для демо'};
+ // The preview uses short test strings and a small set of common, linear patterns only.
+ if(!/^[^|]*$/.test(p)||/[+*{][^)]*[+*{]/.test(p))return {error:'В демо доступны простые шаблоны с одной группой повторения'};
+ try{const r=new RegExp(p,'u'),s=str.slice(0,42);return {value:r.test(s)?s.replace(r,e.ru):'Нет совпадения'};}
+ catch{return {error:'Ошибка в шаблоне RegExp'};}
+}
+function activeRows(){
+ const q=normalize(by('loc-search').value),st=by('loc-filter-status').value,cat=by('loc-filter-category').value,sc=by('loc-filter-screen').value,extra=by('loc-filter-extra').value,png=by('loc-filter-png-workload').value;
+ const predicted=e=>extra==='all'||extra==='recent'||((extra==='warnings'||extra==='overflow')&&warn(e))||(extra==='translation_memory'&&e.id==='demo.fleet.organize')||(extra==='text_update_known'&&e.state==='READY')||(extra==='text_update_new'&&e.new)||(extra==='text_update_changed'&&e.kind==='REGEX')||(extra==='changed'&&(e.new||e.kind==='REGEX'))||(extra==='incomplete_groups'&&e.asset&&!e.ru);
+ return entries.filter(e=>!!e.asset===(mode==='png')&&(st==='all'||e.state===st)&&(cat==='all'||e.cat===cat)&&(sc==='all'||(sc==='known'?e.s!=='unknown':e.s===sc))&&(!q||[e.jp,e.ru,e.asset,e.ctx,e.id].some(x=>normalize(x).includes(q)))&&predicted(e)&&(mode!=='png'||png==='all'||(png==='requires'&&!e.ru)||(png==='no'&&!!e.ru)||(png==='review'&&e.state==='REVIEW')));
+}
+function progress(){
+ const a=entries.filter(e=>!!e.asset===(mode==='png')),n=a.filter(e=>e.state==='READY').length;
+ const bar=el('progress');bar.max=a.length;bar.value=n;bar.setAttribute('aria-label','Готовые переводы');
+ by('loc-progress').replaceChildren(el('div','loc-progress-copy',n+' из '+a.length+' готово'),bar);
+}
+function item(e){
+ const b=button('',()=>pick(e),'loc-item '+(e===selected?'active ':'')+'status-'+e.state);b.setAttribute('aria-pressed',String(e===selected));
+ const mm=el('span','loc-item-main');mm.append(el('span','loc-item-title',e.asset||e.jp));
+ const status=el('span','loc-item-status',labels[e.state]);status.prepend(el('span','status-dot'));b.append(mm,status);return b;
+}
+function rowList(rows){
+ const tree=by('loc-entry-tree'),flat=by('loc-entry-list'), isTree=mode==='text'&&nav==='screens',target=isTree?tree:flat;
+ by('loc-list-count').textContent=String(rows.length);tree.hidden=!isTree;flat.hidden=isTree;target.replaceChildren();if(!rows.length){target.append(el('p','empty-state','Нет совпадений'));return;}
+ if(!isTree){target.append(...rows.map(item));return;}
+ for(const s of [...new Set(rows.map(e=>e.s))]){
+  const list=rows.filter(e=>e.s===s),folder=el('div','loc-tree-folder'),children=el('div','loc-tree-children');children.hidden=!openGroups.has(s);children.append(...list.map(item));
+  const b=button('',()=>{if(openGroups.has(s))openGroups.delete(s);else openGroups.add(s);children.hidden=!openGroups.has(s);b.setAttribute('aria-expanded',String(!children.hidden));caret.classList.toggle('expanded',!children.hidden);},'loc-tree-folder-header');
+  const caret=el('span','loc-tree-caret '+(!children.hidden?'expanded':''),'▸');b.setAttribute('aria-expanded',String(!children.hidden));b.append(caret,el('span','loc-tree-label',screen[s]),el('span','loc-tree-count',String(list.length)));folder.append(b,children);target.append(folder);
+ }
+}
+function sprite(e){
+ const block=el('section','loc-asset-section'), cards=el('div','loc-sprite-previews');
+ for(const [k,name] of [['jp','Оригинал · JP'],['ru','Русский · RU']]){
+  const col=el('div','loc-preview-block'), preview=el('div','detail-preview checkerboard');
+  preview.append(e[k]?el('span','demo-sprite',e[k]):el('span','preview-empty','Русская версия ещё не создана'));
+  col.append(el('div','detail-preview-label',name),preview);cards.append(col);
+ }
+ const actions=el('div','demo-tool');
+ actions.append(button('Экспорт JP',()=>openDialog('Учебный PNG · JP',el('div','demo-sprite',e.jp))),button('Импорт RU',()=>{draft={...e,ru:e.ru||'РЕМОНТ',state:'DRAFT'};dirty=true;renderEditor();say('Образец RU добавлен. Нажми «Сохранить».');},'btn btn-primary'));
+ block.append(cards,actions);return block;
+}
+function renderEditor(){
+ const editor=by('loc-editor'),context=by('loc-context'),e=editableFields();
+ editor.replaceChildren();context.replaceChildren();
+ if(!e){editor.append(el('div','empty-state','Выбери ресурс в списке.'));return;}
+ const head=el('div','loc-editor-head'),copy=el('div','entry-heading-copy'),summary=el('div','entry-summary');
+ summary.append(el('span','entry-category',e.cat),el('span','entry-category',screen[e.s]),el('span','entry-match-mode',e.asset?'PNG':e.kind==='REGEX'?'Regex':'Exact'),el('span','status-pill status-'+e.state,labels[e.state]));
+ copy.append(el('h2','entry-title mono',e.asset||e.jp),summary,el('div','entry-technical mono',e.id));head.append(copy);editor.append(head);
+ if(e.asset)editor.append(sprite(e));
+ else{
+  const runtime=el('div','loc-text-runtime-summary');
+  for(const [k,v] of [['Источник','Учебный пример'],['Рендерер','Текст'],['Контекст выполнения',screen[e.s]],['Наблюдений',String(e.seen||1)]] ){const a=el('span');a.append(el('strong','',k),v);runtime.append(a);}
+  editor.append(runtime);
+ }
+ const jp=area(e.jp,'Японский оригинал',1);jp.readOnly=true;editor.append(named('Японский оригинал',jp));
+ const update=(k,v)=>{draft={...editableFields(),[k]:v};dirty=true;say('Есть изменения');};
+ if(!e.asset){
+  const mapping=el('div','loc-field-grid compact-grid'),matchMode=el('select');matchMode.setAttribute('aria-label','Режим сопоставления');
+  matchMode.add(opt('Exact · точное совпадение','EXACT'));matchMode.add(opt('Regex · по шаблону','REGEX'));matchMode.value=e.kind||'EXACT';
+  matchMode.onchange=()=>{update('kind',matchMode.value);renderEditor();one('select[aria-label="Режим сопоставления"]',editor)?.focus();};
+  mapping.append(named('Режим сопоставления',matchMode));
+  if(e.kind==='REGEX'){const pattern=el('input');pattern.value=e.pattern||'';pattern.maxLength=100;pattern.setAttribute('aria-label','Шаблон RegExp');pattern.oninput=()=>update('pattern',pattern.value);mapping.append(named('Шаблон RegExp',pattern));}
+  editor.append(mapping);
+ }
+ const ru=area(e.ru,'Русский перевод',2);ru.oninput=()=>update('ru',ru.value);editor.append(named('Русский перевод',ru));
+ const extra=el('div','loc-field-grid compact-grid'), short=el('input'), state=el('select');
+ short.value=e.short||'';short.maxLength=90;short.oninput=()=>update('short',short.value);short.setAttribute('aria-label','Короткий перевод для интерфейса');
+ for(const [k,v] of Object.entries(labels))state.add(opt(v,k));state.value=e.state;state.setAttribute('aria-label','Статус строки');state.onchange=()=>update('state',state.value);
+ extra.append(named('Короткий перевод для интерфейса',short),named('Статус',state));editor.append(extra);
+ if(!e.asset){
+  const test=el('div','demo-tool'), testInput=el('input'), out=el('output','demo-output');
+  out.setAttribute('aria-live','polite');testInput.value=e.kind==='REGEX'?'第5艦隊':e.jp;
+  testInput.maxLength=42;testInput.setAttribute('aria-label','Тестовая строка из игры');
+  const run=()=>{const r=match(editableFields(),testInput.value);out.textContent=r.error||r.value;};
+  test.append(testInput,button('Проверить подстановку',run,'btn btn-primary'),out);editor.append(test);run();
+ }
+ const notes=area(e.note,'Заметки переводчика');notes.oninput=()=>update('note',notes.value);editor.append(named('Заметки переводчика',notes));
+ context.append(el('h3','',screen[e.s]),el('p','',e.ctx),el('p','', 'Ориентир длины: '+e.max+' символов.'),el('p','',warn(e)?'QA: перевод может не поместиться.':'QA: предупреждений по длине нет.'));
+ if(!e.asset&&e.id==='demo.fleet.organize')context.append(button('Вставить из памяти переводов',()=>{update('ru','Состав флота');renderEditor();}));
+}
+function render(){const rows=activeRows();if(!rows.includes(selected)){draft=null;selected=rows[0];}rowList(rows);renderEditor();progress();by('loc-prev').disabled=rows.indexOf(selected)<=0;by('loc-next').disabled=rows.indexOf(selected)<0||rows.indexOf(selected)>=rows.length-1;}
+function switchMode(next){
+ mode=next;draft=null;dirty=false;selected=entries.find(x=>!!x.asset===(mode==='png'));
+ all('[data-loc-mode]').forEach(x=>{const active=x.dataset.locMode===mode;x.classList.toggle('active',active);x.setAttribute('aria-checked',String(active));});
+ by('loc-text-scan-btn').hidden=mode==='png';by('loc-png-scan-btn').hidden=mode!=='png';by('loc-png-actions').hidden=mode!=='png';by('loc-filter-png-workload').hidden=mode!=='png';by('loc-nav-mode-switch').hidden=mode==='png';
+ for(const key of ['loc-search','loc-filter-status','loc-filter-extra','loc-filter-screen','loc-filter-png-workload'])by(key).value=key==='loc-search'?'':'all';
+ const cat=by('loc-filter-category');cat.replaceChildren(opt('Все категории','all'),...[...new Set(entries.filter(x=>!!x.asset===(mode==='png')).map(x=>x.cat))].map(x=>opt(x,x)));render();say('Учебный пример');
+}
+function go(view){
+ liveView=view;
+ all('.nav-tab').forEach(x=>{const a=x.dataset.view===view;x.classList.toggle('active',a);if(a)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
+ for(const x of all('.view'))x.classList.toggle('active',x.id==='view-'+view);
+ if(view==='qa')qa();if(view==='build')buildStats();
+}
+function qa(){
+ const root=by('qa-list');root.replaceChildren();
+ const warnings=entries.filter(x=>warn(x)||(!x.ru&&x.state!=='IGNORED'));
+ for(const e of warnings){
+  const r=el('div','demo-qa-row'),label=el('p','',e.asset||e.jp);label.append(el('small','muted',warn(e)?' · Возможное переполнение':' · Нет перевода'));
+  r.append(label,button('Открыть в редакторе',()=>{switchMode(e.asset?'png':'text');go('localization');pick(e);}));root.append(r);
+ }
+ if(!warnings.length)root.append(el('p','empty-state','В учебных данных предупреждений нет.'));
+}
+function buildStats(){const n=entries.filter(e=>e.state==='READY'&&e.ru).length;by('build-stats').textContent='Готовые переводы: '+n+' · Данные примера · Игровые файлы не используются';}
+const log=(msg)=>{by('build-log').textContent=msg;};
+function makeManifest(){return JSON.stringify({demo:true,translations:entries.filter(e=>e.state==='READY'&&e.ru).map(e=>({id:e.id,type:e.asset?'PNG':'TEXT',jp:e.jp,ru:e.ru,mode:e.kind||'EXACT'}))},null,2);}
+all('.nav-tab').forEach(b=>b.onclick=()=>go(b.dataset.view));
+all('[data-loc-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.locMode));
+all('[data-loc-nav-mode]').forEach(b=>b.onclick=()=>{nav=b.dataset.locNavMode;all('[data-loc-nav-mode]').forEach(x=>{const a=x===b;x.classList.toggle('active',a);x.setAttribute('aria-checked',String(a));});render();});
+for(const k of ['loc-search','loc-filter-status','loc-filter-category','loc-filter-screen','loc-filter-extra','loc-filter-png-workload'])by(k).addEventListener(k==='loc-search'?'input':'change',render);
+const contextToggle=(on)=>{one('.loc-layout').classList.toggle('context-open',on);by('loc-context-toggle').setAttribute('aria-expanded',String(on));};
+by('loc-context-toggle').onclick=()=>contextToggle(!one('.loc-layout').classList.contains('context-open'));
+by('loc-context-close').onclick=()=>contextToggle(false);
+by('loc-prev').onclick=()=>{const r=activeRows();pick(r[r.indexOf(selected)-1]);};by('loc-next').onclick=()=>{const r=activeRows();pick(r[r.indexOf(selected)+1]);};
+by('loc-save').onclick=()=>save();by('loc-review').onclick=()=>save('REVIEW');by('loc-approve').onclick=()=>save('READY');by('loc-ignore').onclick=()=>save('IGNORED');
+by('loc-text-scan-btn').textContent='Загрузить пример TEXT';
+by('loc-text-scan-btn').onclick=()=>{
+ if(!scan++){const n={id:'demo.port.new',jp:'次の任務へ',ru:'',s:'port',cat:'Реплики',state:'UNTRANSLATED',ctx:'Учебный пример новой строки.',max:18,new:true};entries.push(n);switchMode('text');pick(n);}
+ say('Учебный текст загружен. Игра не запускалась.');
+};
+by('loc-png-scan-btn').textContent='Загрузить примеры PNG';by('loc-png-scan-btn').onclick=()=>{switchMode('png');say('Показаны тестовые PNG.');};
+by('loc-batch-export').onclick=()=>{
+ const rule=by('loc-export-mode').value,allPNG=entries.filter(e=>e.asset),rows=rule==='untranslated'?allPNG.filter(e=>!e.ru):rule==='selected'?(selected?.asset?[selected]:[]):rule==='category'?allPNG.filter(e=>by('loc-filter-category').value==='all'||e.cat===by('loc-filter-category').value):allPNG;
+ openDialog('Демо · список экспортируемых PNG',el('pre','',rows.length?rows.map(e=>e.asset).join('\n'):'Нет ресурсов для экспорта'));
+};
+by('loc-batch-import').onclick=()=>openDialog('Импорт папки RU','В предпросмотре нет доступа к папкам. Открой ресурс PNG и нажми «Импорт RU», чтобы подставить учебный образец.');
+for(const [id,name] of [['loc-open-jp','JP'],['loc-open-ru','RU']])by(id).onclick=()=>openDialog('Учебная папка '+name,el('pre','',entries.filter(e=>e.asset&&(name==='JP'||e.ru)).map(e=>e.asset).join('\n')||'Папка пуста'));
+by('build-run-btn').onclick=()=>{manifest=makeManifest();validated=false;applied=false;log('Учебная сборка готова. Файлы игры не изменены.');};
+by('build-validate-btn').onclick=()=>{validated=!!manifest;log(validated?'Учебный манифест проверен.':'Сначала собери учебный патч.');};
+by('build-apply-btn').textContent='Пример применения';by('build-apply-btn').onclick=()=>{if(!validated){log('Сначала собери и проверь учебный патч.');return;}applied=true;const e=entries.find(x=>x.state==='READY'&&x.ru&&!x.asset);log(e?'Пример подстановки: '+e.jp+' → '+e.ru:'В сборке пока нет готовых строк.');};
+by('build-open-btn').onclick=()=>openDialog('Результат учебной сборки',el('pre','',manifest||'Сначала нажми «Собрать RU-патч».'));
+by('build-launch-btn').textContent='Демо вместо запуска игры';by('build-launch-btn').onclick=()=>openDialog('KanColle не запускается в портфолио',applied?'На предыдущем шаге показана учебная подстановка текста.':'Можно собрать учебный манифест и посмотреть пример подстановки.');
+by('build-refresh-btn').onclick=()=>log('Кэш игры и браузера не меняется в этом демо.');by('build-refresh-btn').removeAttribute('title');
+by('qa-refresh-btn').onclick=qa;
+by('settings-paths').textContent='Папки игры и локальные файлы не подключены.';
+by('settings-current-build').textContent='Интерфейс: ATLAS 0.1.2';
+by('settings-update-source').textContent='Режим: отдельная демонстрация';
+by('settings-local-update-status').textContent='Обновление программы недоступно в браузере.';
+by('settings-update-check-btn').onclick=()=>{by('settings-local-update-status').textContent='Проверка обновлений не выполнялась. Демонстрация работает без сети.';};
+by('settings-export-btn').onclick=()=>openDialog('Учебные переводы · JSON',el('pre','',makeManifest()));
+by('settings-import-btn').onclick=()=>openDialog('Импорт переводов','В браузерном демо не загружаются реальные данные проекта. Можно править подготовленные строки в разделе «Локализация».');
+by('settings-ru-patch').onchange=e=>{const n=by('settings-ru-status');n.textContent=e.target.checked?'DEMO ON':'OFF';n.classList.toggle('off',!e.target.checked);};
+for(const [key,value] of Object.entries({'admiral-name':'Учебный профиль','admiral-level':'Пример состояния без KC3','res-fuel':'1 240','res-ammo':'860','res-steel':'1 120','res-bauxite':'640','screen-ru':'Порт','screen-id':'screen: port · demo','repair-timer':'—','repair-detail':'Нет активного ремонта','updated-at':'Учебные данные · без подключения к игре'}))by(key).textContent=value;
+by('button-hints').append(...entries.slice(0,3).map(e=>el('li','',e.jp+' → '+e.ru)));
+by('mode-toggle').replaceWith(el('span','badge badge-mode','DEMO'));
+by('status-badge').textContent='Без подключения к игре';
+const dlg=by('demoDialog'),closeDialog=()=>{if(dlg.open)dlg.close();};
+by('demoClose').onclick=by('demoCloseX').onclick=closeDialog;
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDialog();}});
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});
+dlg.addEventListener('close',()=>{if(dialogOpener?.isConnected)dialogOpener.focus({preventScroll:true});dialogOpener=null;});
+
+document.addEventListener('keydown',e=>{if(liveView==='localization'&&(e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='s'||e.key==='Enter')){e.preventDefault();save(e.key==='Enter'?'REVIEW':null);}});
+switchMode('text');
+})();
+
+document.getElementById('demoCloseX').setAttribute('aria-label','Закрыть окно');</script></body></html>

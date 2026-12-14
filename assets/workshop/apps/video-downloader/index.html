@@ -1,0 +1,200 @@
+<!doctype html><html lang="ru"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; connect-src 'none'; base-uri 'none'"><title>Video Downloader — YouTube &amp; TikTok</title><style>:root{color-scheme:light;font:14px "Segoe UI",Tahoma,Arial,sans-serif;color:#232323;background:#f0f0f0;--line:#c7c7c7;--focus:#136cbc}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled,input:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.titlebar,.toolbar,.row{display:flex;align-items:center;gap:8px;min-width:0}
+.titlebar{min-height:35px;padding:4px 10px;background:#fff;border-bottom:1px solid #d5d5d5;font-size:12px}
+.win-icon{display:grid;place-items:center;flex:none;width:17px;height:17px;border-radius:3px;background:#1f73ba;color:white;font-size:15px;line-height:1}
+.tag{margin-left:auto;white-space:nowrap;color:#526270;font-size:11px}
+.toolbar{padding:9px 10px;border-bottom:1px solid #ccc;flex-wrap:wrap}
+.toolbar .path-group{flex:1;min-width:0;flex-wrap:wrap}.toolbar .language{margin-left:auto;white-space:nowrap}
+.path{display:inline-block;flex:0 1 270px;min-width:100px;border:1px solid #aaa;background:#fafafa;box-shadow:inset 1px 1px #dedede;padding:5px 7px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{border:1px solid #aaa;border-radius:3px;background:linear-gradient(#fff,#e8e8e8);min-height:30px;padding:4px 12px}
+button:not(:disabled):hover{background:#e8f3fc;border-color:#538fc3}
+button.accent{background:linear-gradient(#e9f4fc,#d6eafa);border-color:#5c94c0;font-weight:650}
+input:not([type=checkbox],[type=radio]),select{min-height:29px;border:1px solid #9a9a9a;border-radius:2px;background:#fff;padding:3px 6px}
+input[type=radio],input[type=checkbox]{accent-color:#246eb0;margin:0}
+main{width:100%;padding:14px clamp(10px,2.4vw,25px);flex:1;min-width:0}
+h1{font-size:clamp(19px,2.4vw,24px);text-align:center;margin:4px 0 19px;font-weight:650}
+h2{font-size:16px;margin:0;line-height:1.3}
+fieldset{min-width:0;margin:0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:3px;background:transparent}legend{padding:0 5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:780px;margin:0 auto 15px}
+.cards fieldset{display:flex;align-items:flex-start;justify-content:space-between;flex-direction:column;min-height:125px}
+.cards p{margin:4px 0 13px}.menu-settings{max-width:780px;margin:auto}.menu-settings .row{flex-wrap:wrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stack fieldset{min-width:0}
+#demoUrl{width:100%;margin-bottom:7px}.minor{font-size:12px}.wrap{flex-wrap:wrap}
+.radio-list{display:grid;gap:6px;margin:6px 0}.radio-list label,.check{display:flex;align-items:center;gap:6px}
+.count{width:66px}.help{font-size:12px;color:#4f5660;line-height:1.35}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#dlProgress{width:100%;height:17px;accent-color:#268445;display:block;margin-bottom:6px}
+#progressText{text-align:center;min-height:1.25em;display:block}
+#logText{margin:0 0 9px;min-height:145px;height:clamp(145px,36vh,340px);overflow:auto;border:1px solid #aeb0b6;background:#fff;padding:7px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 Consolas, monospace}
+footer{padding:7px 10px;border-top:1px solid #d1d1d1;color:#4b5057;font-size:12px}
+dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(470px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid #979797;background:#f7f7f7;color:#232323;border-radius:5px;overflow:hidden;box-shadow:0 8px 26px #0004}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#252a334a}
+.dialogHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 6px 5px 12px;border-bottom:1px solid #cecece;background:#fff}
+.x{min-width:44px;height:44px;padding:0;font:500 24px/1 system-ui,sans-serif;background:transparent;border-color:transparent}.x:hover{color:#8e2222}
+#dialogContent{padding:9px 12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#dialogContent p{margin:5px 0 9px}
+.dialogActions{display:flex;justify-content:flex-end;gap:7px;padding:8px 12px;border-top:1px solid #d9d9d9}
+@media(max-width:650px){.workspace,.cards{grid-template-columns:1fr}.cards fieldset{min-height:0}.tag{white-space:normal;text-align:right}.toolbar{gap:6px}.toolbar .path-group{flex-basis:100%}.toolbar .language{margin-left:0}fieldset{padding:8px 9px 9px}h1{margin-bottom:12px}}
+</style></head>
+<body><header class="titlebar"><span class="win-icon" aria-hidden="true">↓</span><strong>Video Downloader — YouTube &amp; TikTok</strong><span id="demoLabel" class="tag"></span></header>
+<div id="toolbar" class="toolbar"></div>
+<main id="dlMain"></main>
+<footer id="dlFoot"></footer>
+<dialog id="dlDialog" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="dialogX" type="button" class="x">×</button></div><div id="dialogContent"></div><div id="dialogActions" class="dialogActions"></div></dialog>
+<script>(()=>{
+'use strict';
+const by=id=>document.getElementById(id);
+const tag=(name,text='',cls='')=>{const n=document.createElement(name);n.textContent=text;if(cls)n.className=cls;return n;};
+const btn=(label,fn,cls='')=>{const b=tag('button',label,cls);b.type='button';b.onclick=fn;return b;};
+const T={
+ demo:['Демо без сети','Offline demo'], disclaimer:['Демонстрация интерфейса. Видео и cookies не скачиваются, файлы не создаются.','Interface demo. No videos, cookies, or files are downloaded or written.'],
+ menu:['Выберите сервис для скачивания','Choose a service to download'], ytDesc:['Скачивание видео и плейлистов с YouTube','Download videos and playlists from YouTube'],ttDesc:['Скачивание видео с TikTok','Download videos from TikTok'],
+ back:['Назад','Back'],folder:['Папка загрузки','Download folder'],change:['Изменить','Change'],open:['Открыть','Open'],language:['Язык','Language'],
+ settings:['Настройки','Settings'],cookies:['Создать cookies.txt из браузера','Create cookies.txt from browser'],version:['Проверить версию','Check version'],update:['Обновить yt-dlp','Update yt-dlp'],
+ cookieText:['Демо не читает cookies, браузерные профили или данные учётных записей.','This demo does not read cookies, browser profiles, or account data.'],versionText:['В демо yt-dlp и FFmpeg не запускаются. Версия определяется в настольной программе.','The demo does not launch yt-dlp or FFmpeg. Use the desktop app to check its version.'],updateText:['Обновление в браузерном демо не выполняется.','The browser demo does not install updates.'],
+ folderText:['Выбор условный: браузер не открывает реальные папки.','This is a demo location. No real folders are accessed.'],pathInfo:['Учебная папка. Файлы не создаются.','Demo folder. No files are created.'],choose:['Выбрать','Choose'],
+ ytTitle:['Загрузка с YouTube','YouTube downloader'],ttTitle:['Загрузка с TikTok','TikTok downloader'],ytURL:['Ссылка на YouTube','YouTube URL'],ttURL:['Ссылка на TikTok','TikTok URL'],example:['Вставить пример','Use sample'],
+ playlistSample:['Пример плейлиста','Playlist sample'],type:['Режим загрузки','Download mode'],single:['Скачать одно видео','Download a single video'],playlist:['Скачать плейлист','Download a playlist'],mix:['Разрешить MIX/радио (RD…)','Allow Mix/radio (RD…)'],first:['Скачать первые N из плейлиста','First N videos from the playlist'],all:['(0 = все)','(0 = all)'],
+ quality:['Качество','Quality'],best:['Лучшее','Best'],audio:['Только аудио (MP3)','Audio only (MP3)'],download:['СКАЧАТЬ','DOWNLOAD'],cancel:['ОТМЕНА','CANCEL'],
+ progress:['Прогресс','Progress'],ready:['Готов к загрузке','Ready to download'],history:['История / лог','History / log'],auto:['Автосохранять логи','Auto-save logs'],logOnly:['В демо журнал остаётся только в этой вкладке.','Logs stay in this tab in the demo.'],close:['Закрыть','Close'],closeWin:['Закрыть окно','Close dialog'],
+ bad:['Вставь корректную ссылку выбранного сервиса.','Enter a valid URL for the selected service.'],isPlaylist:['По ссылке определён плейлист.','Playlist detected from the URL.'],isVideo:['По ссылке определено одно видео.','Single video detected from the URL.'],noMix:['Это MIX/радио. Разреши MIX в настройках или используй обычный плейлист.','This is a Mix. Enable Mix or use a regular playlist.'],badCount:['Укажи целое число от 0 до 999.','Enter a whole number from 0 to 999.'],needList:['Для режима «Плейлист» нужна ссылка на плейлист.','Playlist mode needs a playlist URL.'],
+ started:['Начата имитация загрузки.','Simulated download started.'],completed:['Демо завершено. Файл не создан.','Demo finished. No file was created.'],canceled:['Демо-загрузка отменена.','Simulated download canceled.'],item:['Видео','Video'],out:['Формат','Format'],step:['Обработка','Processing'],logStart:['Здесь появятся шаги демонстрации.','Demo steps appear here.']
+};
+let page='menu', lang=0, directory='C:\\Demo\\Downloads', opener=null, timer=null;
+const tr=k=>T[k]?.[lang]??k;
+const init=()=>({url:'',mode:'single',mix:false,n:'0',quality:'best',audio:false,auto:false,log:[],progress:0,result:'ready',seq:0});
+const data={yt:init(),tt:init()};
+const rec=()=>data[page];
+const row=(...v)=>{const a=tag('div','','row wrap');a.append(...v);return a;};
+function field(label,...kids){const f=tag('fieldset');f.append(tag('legend',label),...kids);return f;}
+function labelled(txt,input,cls='check'){const l=tag('label','',cls);l.append(input,tag('span',txt));return l;}
+function opt(txt,v){return new Option(txt,v);}
+function show(title,contents,actions=[]){
+ const dlg=by('dlDialog'),close=btn(tr('close'),()=>dlg.close());by('dialogTitle').textContent=title;
+ by('dialogContent').replaceChildren(contents instanceof Node?contents:tag('p',contents));
+ by('dialogActions').replaceChildren(close,...actions);by('dialogX').setAttribute('aria-label',tr('closeWin'));by('dialogX').title=tr('closeWin');
+ if(!dlg.open){opener=document.activeElement;dlg.showModal();}by('dialogX').focus({preventScroll:true});
+}
+const modal=by('dlDialog'),closeDialog=()=>{if(modal.open)modal.close();};
+by('dialogX').onclick=closeDialog;modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDialog();}});
+modal.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});
+modal.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
+function folderSelect(){
+ const box=tag('div'),select=tag('select');select.setAttribute('aria-label',tr('folder'));
+ for(const p of ['C:\\Demo\\Downloads','C:\\Demo\\Videos','C:\\Demo\\Music'])select.add(opt(p,p));
+ select.value=directory;box.append(tag('p',tr('folderText')),select);
+ show(tr('folder'),box,[btn(tr('choose'),()=>{directory=select.value;closeDialog();by('path').textContent=directory;},'accent')]);
+}
+function toolbar(){
+ const b=btn(tr('back'),()=>{if(timer)stop();page='menu';draw();});b.disabled=page==='menu';
+ const path=tag('span',directory,'path');path.id='path';
+ const group=row(tag('span',tr('folder')+':'),path,btn(tr('change'),folderSelect),btn(tr('open'),()=>show(tr('folder'),tag('p',directory+' · '+tr('pathInfo')))));group.classList.add('path-group');
+ const sel=tag('select');sel.setAttribute('aria-label',tr('language'));sel.add(opt('ru','0'));sel.add(opt('en','1'));sel.value=String(lang);
+ sel.onchange=()=>{lang=Number(sel.value);if(timer)stop();draw();by('toolbar').querySelector('select').focus();};
+ const label=tag('label','','language row');label.append(tr('language')+':',sel);
+ by('toolbar').replaceChildren(b,group,label);
+}
+function service(text,key){return field(text,tag('p',tr(key==='yt'?'ytDesc':'ttDesc')),btn(text,()=>{page=key;draw();by('demoUrl').focus();}));}
+function menu(main){
+ main.append(tag('h1',tr('menu')));
+ const cards=tag('div','','cards');cards.append(service('YouTube','yt'),service('TikTok','tt'));main.append(cards);
+ const settings=field(tr('settings'),row(btn(tr('cookies'),()=>show(tr('settings'),tr('cookieText'))),btn(tr('version'),()=>show('yt-dlp',tr('versionText'))),btn(tr('update'),()=>show('yt-dlp',tr('updateText')))));settings.classList.add('menu-settings');main.append(settings);
+}
+const examples={yt:'https://www.youtube.com/watch?v=DemoClip001',playlist:'https://www.youtube.com/playlist?list=PL_Demo_Workshop',tt:'https://www.tiktok.com/@demo/video/7000000000000000001'};
+function parse(raw,service){
+ let u;try{u=new URL(raw.trim());}catch{return null;}
+ if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port)return null;
+ const h=u.hostname.toLowerCase(),path=u.pathname;
+ if(service==='tt'){
+  if(['vm.tiktok.com','vt.tiktok.com'].includes(h)&&/^\/[A-Za-z0-9]+\/?$/.test(path))return {mode:'single'};
+  return ['www.tiktok.com','tiktok.com','m.tiktok.com'].includes(h)&&(/^\/@[^/]+\/video\/\d+\/?$/.test(path)||/^\/t\/[A-Za-z0-9]+\/?$/.test(path))?{mode:'single'}:null;
+ }
+ if(!['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(h))return null;
+ const list=u.searchParams.get('list')||'', id=u.searchParams.get('v')||'';
+ const validVideo=h==='youtu.be'?/^\/[A-Za-z0-9_-]{11}\/?$/.test(path):(path==='/watch'&&/^[A-Za-z0-9_-]{11}$/.test(id))||/^\/(shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(path);
+ if(/^[A-Za-z0-9_-]+$/.test(list)&&(validVideo||path==='/playlist'))return {mode:'playlist',mix:list.startsWith('RD')};
+ return validVideo?{mode:'single'}:null;
+}
+function say(s){const r=rec();r.log.push(s);if(r.log.length>60)r.log.shift();refresh();}
+function refresh(){
+ if(page==='menu'||!by('dlProgress'))return;
+ const r=rec();by('dlProgress').value=r.progress;
+ by('progressText').textContent=r.result==='working'?tr('step')+' · '+r.progress+'%':tr(r.result);
+ const v=by('logText');v.textContent=r.log.join('\n')||tr('logStart');v.scrollTop=v.scrollHeight;
+ by('goDownload').disabled=!!timer;by('cancelDownload').disabled=!timer;
+}
+function stop(){
+ clearInterval(timer);timer=null;
+ if(page!=='menu'){rec().result='canceled';say(tr('canceled'));}
+}
+function start(){
+ if(timer)return;
+ const r=rec(),match=parse(r.url,page);if(!match){show(tr('download'),tr('bad'));by('demoUrl').setAttribute('aria-invalid','true');return;}
+ if(page==='yt'&&r.mode==='playlist'&&match.mode!=='playlist'){show(tr('type'),tr('needList'));return;}
+ if(page==='yt'&&r.mode==='playlist'&&match.mix&&!r.mix){show(tr('type'),tr('noMix'));return;}
+ let n=1;
+ if(page==='yt'&&r.mode==='playlist'){
+  n=r.n==='0'?5:Number(r.n);
+  if(!/^\d+$/.test(r.n)||n<1||n>999){show(tr('type'),tr('badCount'));return;}
+ }
+ r.progress=0;r.result='working';r.seq++;
+ const format=r.audio?'MP3':r.quality==='best'?'MP4 · '+tr('best'):'MP4 · '+r.quality+'p';
+ say(tr('started')+'  '+tr('out')+': '+format+' · '+tr('item')+': '+n);
+ timer=setInterval(()=>{
+  r.progress=Math.min(100,r.progress+10);
+  if(r.progress===100){clearInterval(timer);timer=null;r.result='completed';say(tr('completed'));}
+  else refresh();
+ },150);refresh();
+}
+function radio(label,value,name,checked,change){
+ const input=tag('input');input.type='radio';input.name=name;input.value=value;input.checked=checked;input.onchange=()=>change(value);return labelled(label,input);
+}
+function check(label,checked,change){
+ const input=tag('input');input.type='checkbox';input.checked=checked;input.onchange=()=>change(input.checked);return labelled(label,input);
+}
+function workspace(main){
+ const r=rec(),yt=page==='yt',left=tag('div','','stack'),right=tag('div','','stack'),w=tag('div','','workspace');
+ main.append(tag('h1',tr(yt?'ytTitle':'ttTitle')),w);w.append(left,right);
+ const url=tag('input');url.id='demoUrl';url.type='url';url.setAttribute('aria-label',tr(yt?'ytURL':'ttURL'));url.placeholder=examples[page];url.value=r.url;url.spellcheck=false;url.autocomplete='off';
+ const choices=tag('div','','radio-list'), playlist=tag('div','','radio-list'), n=tag('input','','count');
+ function flags(){
+  playlist.hidden=r.mode!=='playlist';choices.querySelectorAll('input').forEach(x=>x.checked=x.value===r.mode);
+ }
+ function edit(v){
+  const before=r.mode;r.url=v;url.removeAttribute('aria-invalid');
+  const q=parse(v,page);if(yt&&q&&q.mode!==before){r.mode=q.mode;flags();say(tr(q.mode==='playlist'?'isPlaylist':'isVideo'));}
+ }
+ url.oninput=()=>edit(url.value);url.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();start();}};
+ const sample=(k)=>{url.value=examples[k];edit(url.value);url.focus();};
+ const samples=row(btn(tr('example'),()=>sample(page),'minor'));if(yt)samples.append(btn(tr('playlistSample'),()=>sample('playlist'),'minor'));
+ left.append(field(tr(yt?'ytURL':'ttURL'),url,samples));
+ if(yt){
+  choices.append(radio(tr('single'),'single','mode',r.mode==='single',x=>{r.mode=x;flags();}),radio(tr('playlist'),'playlist','mode',r.mode==='playlist',x=>{r.mode=x;flags();}));
+  n.type='number';n.min='0';n.max='999';n.step='1';n.value=r.n;n.setAttribute('aria-label',tr('first'));n.oninput=()=>r.n=n.value;
+  const count=tag('label','','row wrap');count.append(tr('first'),n,tag('span',tr('all'),'help'));
+  playlist.append(check(tr('mix'),r.mix,x=>r.mix=x),count);flags();
+  left.append(field(tr('settings'),tag('strong',tr('type')+':'),choices,playlist));
+ }
+ const quality=tag('div','','radio-list');const updateDisabled=()=>{for(const x of quality.querySelectorAll('input[type=radio]'))x.disabled=r.audio;};
+ for(const value of ['best','1080','720','480','360'])quality.append(radio(value==='best'?tr('best'):value+'p',value,'quality',r.quality===value,v=>r.quality=v));
+ quality.append(check(tr('audio'),r.audio,v=>{r.audio=v;updateDisabled();}));updateDisabled();left.append(field(tr('quality'),quality));
+ const go=btn(tr('download'),start,'accent');go.id='goDownload';const cn=btn(tr('cancel'),stop);cn.id='cancelDownload';left.append(row(go,cn));
+ const prog=tag('progress');prog.id='dlProgress';prog.max=100;prog.setAttribute('aria-label',tr('progress'));const status=tag('output');status.id='progressText';status.setAttribute('aria-live','polite');right.append(field(tr('progress'),prog,status));
+ const log=tag('pre');log.id='logText';log.setAttribute('aria-label',tr('history'));log.tabIndex=0;
+ right.append(field(tr('history'),log,check(tr('auto'),r.auto,v=>{r.auto=v;if(v)say(tr('logOnly'));})));
+}
+function draw(){
+ document.documentElement.lang=lang?'en':'ru';
+ by('demoLabel').textContent=tr('demo');by('dlFoot').textContent=tr('disclaimer');toolbar();
+ const main=by('dlMain');main.replaceChildren();if(page==='menu')menu(main);else workspace(main);refresh();
+}
+draw();
+})();
+</script></body></html>
