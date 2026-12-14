@@ -248,8 +248,19 @@ header{border-color:#ad9e89}
 .rowArrow,.row-action{text-align:right;font-size:12px;font-weight:550;color:#3f556a}
 .catalog .projectbtn[aria-pressed=true] .row-action{color:#6b4631}
 .catalog .row-no,.makingNum{font-family:var(--body);font-feature-settings:"tnum" 1;letter-spacing:0}
-.makingNav .control{font-family:var(--body);border:0;border-radius:0;min-height:44px;padding:0 10px 0 0;color:#386077;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:550}
-.makingNav .control:hover{background:none;color:#273d4c}
+/* Text-only navigation for the workshop story. */
+.makingCaption{display:grid;grid-template-rows:1fr auto;justify-content:stretch;align-content:stretch;padding-bottom:clamp(28px,6vw,90px)}
+.makingStory{align-self:end}
+.makingNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,220px);margin-top:24px}
+.makingNav .control{font:600 14px/1.2 var(--body);min-height:44px;padding:8px 10px;border:1px solid #69452e;border-radius:5px;background:transparent;color:#69452e;text-decoration:none}
+.makingNav .control:last-child{background:#69452e;color:#fff}
+.makingNav .control:not(:disabled):hover{background:#e2d4c0}
+.makingNav .control:last-child:not(:disabled):hover{background:#523421;border-color:#523421}
+.makingNav .control:focus-visible{outline:2px solid #69452e;outline-offset:3px}
+@media (901px <= width <= 1200px){.makingCaption{min-height:495px}}
+@media(max-width:900px){.makingSingle{grid-template-columns:1fr}.makingCaption{padding-bottom:24px;border-left:0;border-top:1px solid var(--line)}.makingStory{min-height:192px}}
+@media(max-width:400px){.makingStory{min-height:230px}}
+@media(max-width:340px){.makingStory{min-height:245px}}
 #viewer .control{font-family:var(--body)}
 @media(max-width:900px){.orbit{gap:7px;padding-inline:8px}.stage .open{padding-inline:11px}.angleField{gap:5px}.textAction{padding-inline:3px}}
 @media(max-width:690px){.copy h1{font-size:clamp(34px,9vw,54px);max-width:15ch;line-height:1.07}.stagehead{font-size:15px}.stage .wire-controls{padding-inline:7px}.scenePicker{padding:5px 8px}.tabRail{display:none}.mobilePicker{display:flex}.angleField input{width:clamp(50px,14vw,90px)}.catalog .projectbtn{grid-template-columns:24px minmax(0,1fr) minmax(65px,auto)}.row-kind{display:none}.orbit .lampSwitch span{display:inline}}
