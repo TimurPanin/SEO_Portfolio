@@ -83,3 +83,20 @@ main :is(article,.case-article,.prose,.case-hero) :is(li,th,td):not(#viewer *){f
 @media(min-width:741px){
   .hero .copy h1:not(#viewer *){font-size:clamp(29px,11.25cqw,64px);max-width:none}
 }
+
+/* Extend the same hierarchy to display titles and editorial copy outside the monitor. */
+:is(#sceneTitle,.site-brand__name,.site-footer__name,footer>b,.contact-card__label):not(#viewer *) {
+  font-family:Manrope,system-ui,sans-serif;
+  font-weight:700;
+}
+main :is(
+  figcaption, figcaption :is(strong,span):not(.makingNum),
+  li:not(.badge), .mobilefacts,
+  .case-summary__text,.contact-card__note
+):not(:is(#viewer,nav,.breadcrumbs,.breadcrumb,.case-toc,.toc,.case-hero__badges) *):not(:is(button,[role=button]) *) {
+  font-family:Lora,Georgia,serif;
+  overflow-wrap:anywhere;
+}
+.site-footer__description {
+  font-family:Lora,Georgia,serif;
+}
