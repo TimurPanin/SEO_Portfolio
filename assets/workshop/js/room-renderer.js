@@ -384,28 +384,16 @@ function resolution(sharp){
     ]);
     add(new T.TubeGeometry(cable,35,.019,7,false),cableRubber,0,0,0,monitorArm,false);
 
-    const c=document.createElement('canvas');c.width=1536;c.height=896;
-    const ctx=c.getContext('2d');ctx.scale(2,2);
-
+    const c=document.createElement('canvas');c.width=1536;c.height=864;
+    const ctx=c.getContext('2d');
     const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
     const screenObject=add(new T.PlaneGeometry(3.314,1.864,5,4),new T.MeshBasicMaterial({map:tex,toneMapped:false}),0,.018,.071,mon,false);
     screenObject.userData.monitorSampling=true;
-    let texRev=0;
-    function renderScreen(i){
-      const p=CONTENT.projects[i],rev=++texRev;
-      const draw=(img)=>{
-        if(rev!==texRev)return;
-        const g=ctx.createLinearGradient(0,0,768,448);g.addColorStop(0,'#4c6676');g.addColorStop(1,'#293d4b');ctx.fillStyle=g;ctx.fillRect(0,0,768,448);
-        ctx.fillStyle='#334955';ctx.fillRect(0,422,768,26);ctx.font='14px monospace';ctx.fillStyle='#f0e9dc';ctx.fillText('▦  РАБОЧИЙ СТОЛ',15,440);
-        const icons=['CL','SH','AT','DL','1C','ПП'];
-        for(let j=0;j<icons.length;j++){let y=18+j*65;ctx.fillStyle=j===i?'#e1fac5':'#b2d1bd';ctx.fillRect(23,y,39,34);ctx.strokeStyle='#e2f5e5';ctx.strokeRect(23,y,39,34);ctx.fillStyle='#143332';ctx.font='700 18px monospace';ctx.fillText(icons[j],31,y+23);ctx.fillStyle='#f0fff2';ctx.font='12px system-ui';ctx.fillText(CONTENT.projects[j].name.split(' ')[0],21,y+49,73);}
-        ctx.fillStyle='#d4c9b8';ctx.fillRect(114,37,588,360);ctx.fillStyle='#40566a';ctx.fillRect(117,40,582,27);ctx.fillStyle='#f7f9ed';ctx.font='600 16px monospace';ctx.fillText(p.name,127,59,535);ctx.fillText('×',683,58);
-        if(img){const ratio=Math.max(582/img.width,326/img.height);ctx.save();ctx.beginPath();ctx.rect(117,68,582,326);ctx.clip();ctx.drawImage(img,117,68,img.width*ratio,img.height*ratio);ctx.restore();}
-        else{ctx.fillStyle='#263536';ctx.fillRect(117,68,582,326);ctx.fillStyle='#c7f7a8';ctx.font='13px monospace';ctx.fillText('ИНТЕРАКТИВНЫЙ МАКЕТ',143,114);ctx.fillStyle='#f9f8ee';ctx.font='700 36px system-ui';ctx.fillText(p.sample?.[1]||p.name,143,189,523);ctx.font='17px monospace';ctx.fillStyle='#bdd2c5';ctx.fillText(p.sample?.[2]||'',143,225,500);ctx.fillText('Нажмите, чтобы открыть',143,314);}
-        tex.needsUpdate=true;queue();
-      };
-      draw(null);
-      if(previews[i]){const img=new Image();img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)draw(img);};img.src=previews[i];}
+    function renderScreen(){
+      if(window.paintWorkshopDesktop?.(ctx,c.width,c.height)){
+        tex.needsUpdate=true;
+        queue();
+      }
     }
     window.renderScreen=renderScreen;
     // Compact Flame keyboard, modeled from top, side and underside reference views.
@@ -1054,7 +1042,7 @@ function resolution(sharp){
     fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(box);else addEventListener('resize',fit);
     box.classList.add('rendered');fallback.hidden=true;
     document.querySelector('#rendererLabel').textContent='3D-обзор · WebGL';
-    renderScreen(0);
+    renderScreen();
     window.zoomScene=(cb)=>{if(inspecting)inspectMouse(false);zoomTarget=1;queue();setTimeout(cb,285);};
     window.resetZoom=()=>{zoomTarget=0;queue();};
     const originalLamp=window.setSceneLamp;

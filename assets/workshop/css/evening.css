@@ -206,3 +206,6 @@ footer>b {color:#f5eee4;}
  #workbench .scene-intro{top:72px;}
  #workbench .scene-intro .scene-role{margin-top:8px;font-size:13px!important;}
 }
+
+/* Measure the same desktop when the modal is closed, with no input or paint. */
+#viewer:not([open]) {display:flex;flex-direction:column;visibility:hidden;pointer-events:none;}

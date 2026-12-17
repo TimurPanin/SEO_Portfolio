@@ -24,7 +24,6 @@ function make(tag, text){const e=document.createElement(tag);if(text)e.textConte
 function select(i){
  current=(i+projects.length)%projects.length;
  if(!$('display3d').classList.contains('still'))$('visualFallback').src=previews[current];$('visualFallback').hidden=$('display3d').classList.contains('rendered');
- window.renderScreen?.(current);
 }
 const appMarks=[
  ['#454b52','#e7c7a6','Аудит сайтов','<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.8 4.8M7.8 10.5l1.8 1.8 3.8-4"/>'],
@@ -131,9 +130,81 @@ select(0);
  function xy(el,x,y){el.style.left=x+'px';el.style.top=y+'px';}
  function near(x,y,s){return clamp(Math.round(x/s.dx),0,s.cols-1)+s.cols*clamp(Math.round(y/s.dy),0,s.rows-1);}
  function pos(cell,s=spec){return [s.pad+(cell%s.cols)*s.dx,s.pad+Math.floor(cell/s.cols)*s.dy];}
+ // The physical monitor mirrors the home layout, including saved shortcuts.
+ // Only redraw the texture on layout or asset changes, not on camera frames.
+ function svgImage(svg,{width,height,color}={}){
+  const copy=svg.cloneNode(true);
+  copy.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  if(width)copy.setAttribute('width',width);
+  if(height)copy.setAttribute('height',height);
+  if(color)copy.setAttribute('color',color);
+  const img=new Image();
+  img.onload=()=>window.renderScreen?.();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  return img;
+ }
+ const wallpaper=svgImage(desk.querySelector('.deskWallpaper'),{width:1600,height:940});
+ const artwork=icons.map((icon,i)=>svgImage(icon.querySelector('svg'),{width:24,height:24,color:appMarks[i][1]}));
+ const wallReady=img=>img.complete&&img.naturalWidth>0;
+ function round(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+ }
+ window.paintWorkshopDesktop=(ctx,w,h)=>{
+  if(!spec||desk.dataset.mode!=='home')return false;
+  const root=surface.getBoundingClientRect(), bar=viewer.querySelector('.taskbar');
+  const footer=bar.getBoundingClientRect(), deskHeight=Math.round(h*spec.h/(spec.h+footer.height));
+  const sx=w/spec.w, sy=deskHeight/spec.h, scale=Math.min(sx,sy);
+  ctx.fillStyle=getComputedStyle($('oshelp')).backgroundColor;ctx.fillRect(0,0,w,h);
+  if(wallReady(wallpaper)){
+   const f=Math.max(spec.w/1600,spec.h/940);
+   const dw=1600*f*sx,dh=940*f*sy;
+   ctx.save();ctx.beginPath();ctx.rect(0,0,w,deskHeight);ctx.clip();
+   ctx.drawImage(wallpaper,(w-dw)/2,(deskHeight-dh)/2,dw,dh);ctx.restore();
+  }
+  icons.forEach((icon,i)=>{
+   const pic=icon.querySelector('.deskAppIcon'),label=icon.querySelector('.deskAppName');
+   const b=pic.getBoundingClientRect(), l=label.getBoundingClientRect();
+   const style=getComputedStyle(label),picStyle=getComputedStyle(pic);
+   const center=(b.left-root.left+b.width/2)*sx;
+   const size=b.width*scale,x=center-size/2,y=(b.top-root.top)*sy;
+   ctx.save();ctx.shadowColor='#19323752';ctx.shadowBlur=6*scale;ctx.shadowOffsetY=3*scale;
+   ctx.fillStyle=picStyle.backgroundColor;round(ctx,x,y,size,size,10*scale);ctx.fill();ctx.restore();
+   ctx.strokeStyle=picStyle.borderTopColor;ctx.lineWidth=scale;round(ctx,x,y,size,size,10*scale);ctx.stroke();
+   if(wallReady(artwork[i])){
+    const mark=21*scale;
+    ctx.drawImage(artwork[i],center-mark/2,y+(size-mark)/2,mark,mark);
+   }
+   const name=label.firstChild;
+   const range=document.createRange(), lines=[];
+   // Use the real wrapped lines, even for the two-line shortcuts on mobile.
+   for(let j=0;j<name.length;j++){
+    range.setStart(name,j);range.setEnd(name,j+1);
+    const rect=range.getBoundingClientRect(),last=lines.at(-1);
+    if(last&&Math.abs(last.top-rect.top)<1)last.text+=name.data[j];
+    else lines.push({top:rect.top,text:name.data[j]});
+   }
+   const lw=l.width*scale,lh=l.height*scale,ly=y+size+4*scale;
+   ctx.fillStyle=style.backgroundColor;round(ctx,center-lw/2,ly,lw,lh,4*scale);ctx.fill();
+   ctx.font=`${style.fontWeight} ${parseFloat(style.fontSize)*scale}px ${style.fontFamily}`;
+   ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle=style.color;
+   const line=parseFloat(style.lineHeight)*scale;
+   lines.forEach(({text},j)=>ctx.fillText(text.trim(),center,ly+(lh-lines.length*line)/2+(j+.5)*line,lw));
+  });
+  const barStyle=getComputedStyle(bar),homeStyle=getComputedStyle($('home'));
+  ctx.fillStyle=barStyle.backgroundColor;ctx.fillRect(0,deskHeight,w,h-deskHeight);
+  ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=homeStyle.color;
+  ctx.font=`${homeStyle.fontWeight} ${parseFloat(homeStyle.fontSize)*scale}px ${homeStyle.fontFamily}`;
+  ctx.fillText($('home').textContent.trim(),16*sx,(deskHeight+h)/2);
+  ctx.textAlign='right';ctx.fillText(projectCount,w-16*sx,(deskHeight+h)/2);
+  return true;
+ };
+ document.fonts?.ready.then(()=>layout());
  function draw(){
   if(!spec)return;
   icons.forEach((b,i)=>{xy(b,...pos(cells[i]));b.dataset.cell=String(cells[i]);});
+  window.renderScreen?.();
  }
  function layout(){
   const w=surface.clientWidth,h=surface.clientHeight;
@@ -261,6 +332,7 @@ select(0);
   const deskResize=new ResizeObserver(layout);
   deskResize.observe(surface);icons.forEach(b=>deskResize.observe(b));
  }else addEventListener('resize',layout);
+ layout();
  arrange.onclick=()=>toggle(!mode);
  reset.onclick=()=>{saved=null;try{localStorage.removeItem(key);}catch{}choose(-1);layout();status.textContent='Исходная раскладка восстановлена';};
  surface.addEventListener('pointerdown',e=>{
