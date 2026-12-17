@@ -167,11 +167,13 @@ select(0);
   if(!w||!h||drag)return;
   const pad=w<600?8:16;
   const cols=w<600?Math.max(3,Math.floor((w-2*pad)/76)):Math.max(3,Math.floor((w-2*pad)/90));
-  const rows=Math.max(Math.ceil(icons.length/cols),Math.floor((h-2*pad)/79),1);
-  const dx=(w-2*pad)/cols, dy=(h-2*pad)/rows;
-  spec={pad,cols,rows,dx,dy,w,h};
+  const dx=(w-2*pad)/cols;
   desk.style.setProperty('--slot-w',Math.max(1,dx-3)+'px');
-  desk.style.setProperty('--slot-h',Math.max(1,Math.min(76,dy-2))+'px');
+  // Size the grid from the actual labels, including wraps after font loading.
+  const rowMin=Math.max(79,Math.max(0,...icons.map(b=>b.offsetHeight))+5);
+  const rows=Math.max(Math.ceil(icons.length/cols),Math.floor((h-2*pad)/rowMin),1);
+  const dy=(h-2*pad)/rows;
+  spec={pad,cols,rows,dx,dy,w,h};
   if(saved){
    const all=Array.from({length:cols*rows},(_,i)=>i);
    cells=saved.map(([x,y])=>{
@@ -225,7 +227,10 @@ select(0);
   const dest=plan(members,dx,dy);
   drop.hidden=false;drop.classList.toggle('is-blocked',dest.blocked);
   while(drop.children.length<dest.targets.length)drop.append(document.createElement('span'));
-  [...drop.children].forEach((el,k)=>{el.hidden=k>=dest.targets.length;if(!el.hidden)xy(el,...pos(dest.targets[k]));});
+  [...drop.children].forEach((el,k)=>{
+   el.hidden=k>=dest.targets.length;
+   if(!el.hidden){xy(el,...pos(dest.targets[k]));el.style.setProperty('--drop-h',icons[members[k]].offsetHeight+'px');}
+  });
  }
  function offsetTo(i,target){
   const a=cells[i];
@@ -279,8 +284,10 @@ select(0);
   drop.hidden=true;draw();
  }
  window.desktopMode=home=>{abort();toggle(false);selectIcons([]);if(home)requestAnimationFrame(layout);};
- if(window.ResizeObserver)new ResizeObserver(layout).observe(surface);
- else addEventListener('resize',layout);
+ if(window.ResizeObserver){
+  const deskResize=new ResizeObserver(layout);
+  deskResize.observe(surface);icons.forEach(b=>deskResize.observe(b));
+ }else addEventListener('resize',layout);
  arrange.onclick=()=>toggle(!mode);
  reset.onclick=()=>{saved=null;try{localStorage.removeItem(key);}catch{}choose(-1);layout();status.textContent='Исходная раскладка восстановлена';};
  surface.addEventListener('pointerdown',e=>{

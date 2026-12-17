@@ -339,19 +339,19 @@ body,.brand,.copy h1,.projectnote h2,.catalog h2,#making h2,.makingCaption h3,.r
 #viewer .deskicons{display:block;position:absolute;inset:0;padding:0;background:none;border:0;overflow:hidden;touch-action:none}
 #viewer .deskicon{
  position:absolute;display:flex;flex-direction:column;justify-content:center;gap:4px;
- width:var(--slot-w,82px);height:var(--slot-h,76px);min-height:0;
+ width:var(--slot-w,82px);height:auto;min-height:0;
  padding:2px;background:transparent;color:#fff;text-align:center;border-radius:8px;
  cursor:pointer;appearance:none;touch-action:none;user-select:none;-webkit-user-select:none;
  --desk-label:#222d31eb;
 }
 #viewer .deskicon .deskAppIcon{flex:0 0 39px;height:39px;width:39px;border-color:#fff8;box-shadow:0 3px 6px #19323752}
-#viewer .deskicon .deskAppName{display:block;text-align:center;color:#fff;font-size:11px;line-height:1.08;padding:3px 4px;background:var(--desk-label);border-radius:4px;max-width:100%}
+#viewer .deskicon .deskAppName{display:block;text-align:center;color:#fff;font-size:11px;line-height:1.08;padding:3px 4px;background:var(--desk-label);border-radius:4px;max-width:100%;flex:none;overflow-wrap:anywhere}
 #viewer .deskicon .deskAppName small{display:none}
 #viewer .deskicon:hover,#viewer .deskicon[aria-current="true"]{background:#e8f4ec2b;border-color:#effaf792}
 #viewer .deskicon.isDragging{z-index:3;cursor:grabbing;opacity:.92;border-color:#fff;background:#ffffff28}
 #viewer .osdesktop.is-arranging .deskicons,#viewer .osdesktop.is-arranging .deskicon{cursor:crosshair}
-#viewer .deskicon[data-pick=true]{background:#e8f4ec3d;border:2px solid #fff}
-.deskDrop{position:absolute;width:var(--slot-w);height:var(--slot-h);z-index:2;pointer-events:none;border:2px dashed #fff;border-radius:8px;box-shadow:0 0 0 1px #24353a88;background:#e8f4ec24}
+#viewer .deskicon[data-pick=true]{background:#e8f4ec3d;border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
+.deskDrop{position:absolute;width:var(--slot-w);height:var(--drop-h,76px);z-index:2;pointer-events:none;border:2px dashed #fff;border-radius:8px;box-shadow:0 0 0 1px #24353a88;background:#e8f4ec24}
 .deskSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #viewer .taskbar .deskArrangement{min-height:44px;background:transparent;border:1px solid var(--desk-line);color:var(--desk-ink);padding:0 10px;border-radius:8px;font:550 12px var(--body);white-space:nowrap}
 #viewer .taskbar .deskArrangement:is(:hover,[aria-pressed=true]){background:#ffffff16;border-color:#ffffff5b}
@@ -366,7 +366,7 @@ body,.brand,.copy h1,.projectnote h2,.catalog h2,#making h2,.makingCaption h3,.r
 #viewer .deskicon.is-selected{background:#087de74d;border-color:#76c2ff}
 #viewer .deskicon.is-selected .deskAppName{background:#184876}
 .deskDrop{inset:0;width:auto;height:auto;background:none;border:0;box-shadow:none}
-.deskDrop span{position:absolute;width:var(--slot-w);height:var(--slot-h);border:2px dashed #fff;border-radius:8px;box-shadow:0 0 0 1px #24353a88;background:#e8f4ec24}
+.deskDrop span{position:absolute;width:var(--slot-w);height:var(--drop-h,76px);border:2px dashed #fff;border-radius:8px;box-shadow:0 0 0 1px #24353a88;background:#e8f4ec24}
 .deskDrop.is-blocked span{border-color:#fcae9c;background:#9c312f32}
 .brand-contact{display:flex;align-items:center;gap:clamp(10px,2vw,22px);flex-wrap:wrap}
 .site-telegram{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#365865;text-decoration:none;font-size:12px;font-weight:650;white-space:nowrap}
