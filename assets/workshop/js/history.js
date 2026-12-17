@@ -1,4 +1,3 @@
-window.WORKSHOP_STILLS=["/assets/workshop/media/history/stage-1.webp", "/assets/workshop/media/history/stage-2.webp", "/assets/workshop/media/history/stage-3.webp", "/assets/workshop/media/history/stage-4.webp", "/assets/workshop/media/history/stage-5.webp"];
 (() => {
   const block=document.querySelector('#making');
   if(!block)return;
@@ -25,12 +24,25 @@ window.WORKSHOP_STILLS=["/assets/workshop/media/history/stage-1.webp", "/assets/
       text:'Поменял условную ретротехнику на вещи, которые есть у меня: тонкий монитор на кронштейне, мышь G703 и клавиатуру Flame. С тёплой лампой сцена стала больше похожа на моё рабочее место.'
     },
     {
-      short:'Текущая сцена', title:'У рабочего места появилась комната',
+      short:'Комната', title:'У рабочего места появилась комната',
       alt:'Готовая уютная комната со столом, окном, ковром, растением на тумбе, постером и включённым монитором',
       text:'Мне не нравилось, что стол стоял перед глухой стеной. Добавил окно, ковёр и немного декора. Главное не изменилось: по клику на экран можно открыть мои проекты.'
+    },
+    {
+      short:'Итог', title:'Итог',
+      alt:'Вечерняя мастерская Тимура в WebGL с подсвеченным столом и монитором у окна',
+      text:'Перевёл комнату на WebGL и убрал панель управления. На мониторе можно открыть шесть демо, лампой сменить время суток, в ящике найти SEO-кейсы, а через системный блок перейти на GitHub.'
     }
   ];
-  const imgs=window.WORKSHOP_STILLS;
+  const imgs=items.map((_,i)=>'/assets/workshop/media/history/stage-'+(i+1)+(i===5?'.jpg':'.webp'));
+  function reveal(){
+    if(location.hash==='#making'){
+      by('makingFold').open=true;
+      requestAnimationFrame(()=>by('makingFold').scrollIntoView({block:'start',behavior:'instant'}));
+    }
+  }
+  addEventListener('hashchange',reveal);
+  reveal();
   const rail=by('makingSteps'),shot=by('makingShot'),caption=by('makingCaption'),one=by('makingSingle'),pair=by('makingPair'),compare=by('makingCompare');
   if(!imgs||imgs.length!==items.length)return;
   let index=0,comparing=false;
@@ -53,7 +65,7 @@ window.WORKSHOP_STILLS=["/assets/workshop/media/history/stage-1.webp", "/assets/
   function draw(){
     one.hidden=comparing;pair.hidden=!comparing;
     compare.setAttribute('aria-pressed',String(comparing));
-    compare.textContent=comparing?'Вернуться к этапам':'Сравнить первый и текущий';
+    compare.textContent=comparing?'Вернуться к этапам':'Сравнить первый кадр и итог';
     controls.forEach((b,k)=>b.setAttribute('aria-pressed',String(!comparing&&k===index)));
     const item=items[index];
     if(!comparing){
@@ -64,7 +76,7 @@ window.WORKSHOP_STILLS=["/assets/workshop/media/history/stage-1.webp", "/assets/
       caption.hidden=false;
     }else{
       const a=by('firstStill'),b=by('lastStill');
-      a.src=imgs[0];a.alt=items[0].alt;b.src=imgs[4];b.alt=items[4].alt;
+      a.src=imgs[0];a.alt=items[0].alt;b.src=imgs[items.length-1];b.alt=items[items.length-1].alt;
     }
   }
   compare.onclick=()=>{comparing=!comparing;draw();};
