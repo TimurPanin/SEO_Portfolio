@@ -98,17 +98,47 @@ function showSample(i){
  out.textContent=actions[0];const b=make('button',actions[1]);b.type='button';b.onclick=()=>{out.textContent=out.textContent===actions[0]?actions[2]:actions[0];};
  s.append(d,b,out);dock.replaceChildren(s);
 }
-function enter(home=false){
- if(viewer.open||busy)return;window.workshopSound?.('monitor');busy=true;opener=document.activeElement;didOpen=true;
- const show=()=>{busy=false;home===true?showWindow(-1):launch(current);if(typeof viewer.showModal==='function')viewer.showModal();else viewer.setAttribute('open','');document.body.classList.add('viewing');$('close').focus({preventScroll:true});};
- if(window.zoomScene&&$('display3d').getBoundingClientRect().bottom>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)window.zoomScene(show);else show();
+let cardOrigin=null;
+function enter(home=false,card=null){
+ if(viewer.open||busy)return;
+ window.workshopSound?.('monitor');busy=true;opener=card?.button||document.activeElement;cardOrigin=card;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const show=()=>{
+  busy=false;didOpen=true;
+  $('close').textContent=card?'К карточке':'Отойти от монитора';
+  home===true?showWindow(-1):launch(card?.index??current);
+  if(typeof viewer.showModal==='function')viewer.showModal();else viewer.setAttribute('open','');
+  document.body.classList.add('viewing');$('close').focus({preventScroll:true});
+ };
+ const approach=()=>{
+  if(window.zoomScene&&$('display3d').getBoundingClientRect().bottom>0&&!reduce)window.zoomScene(show);else show();
+ };
+ if(!card){approach();return;}
+ // Follow the same approach as clicking the monitor, after it enters view.
+ const y=Math.max(0,Math.round($('workbench').getBoundingClientRect().top+scrollY));
+ if(reduce){window.scrollTo({top:y,behavior:'instant'});approach();return;}
+ window.scrollTo({top:y,behavior:'smooth'});
+ const start=performance.now();
+ function arrive(t){
+  if(Math.abs(scrollY-y)>2&&t-start<1000){requestAnimationFrame(arrive);return;}
+  if(Math.abs(scrollY-y)>2)window.scrollTo({top:y,behavior:'instant'});
+  approach();
+ }
+ requestAnimationFrame(arrive);
 }
 function exit(){if(typeof viewer.close==='function')viewer.close();else{viewer.removeAttribute('open');cleanup();}}
-function cleanup(){if(!didOpen)return;didOpen=false;document.body.classList.remove('viewing');showWindow(-1);window.resetZoom?.();opener?.focus({preventScroll:true});}
+function cleanup(){
+ if(!didOpen)return;
+ didOpen=false;const card=cardOrigin;cardOrigin=null;
+ document.body.classList.remove('viewing');showWindow(-1);window.resetZoom?.();
+ opener?.focus({preventScroll:true});
+ if(card)window.scrollTo({top:card.y,behavior:'instant'});
+}
 window.enterStudio=enter;
 window.enterDesktop=()=>enter(true);
 $('close').onclick=exit;
-$('closeWindow').onclick=$('home').onclick=()=>{const i=panel;if(i>=0)window.workshopSound?.('project');showWindow(-1);if(i>=0)$('deskicons').querySelectorAll('button')[i]?.focus();};
+$('home').onclick=()=>{const i=panel;if(i>=0)window.workshopSound?.('project');showWindow(-1);if(i>=0)$('deskicons').querySelectorAll('button')[i]?.focus();};
+$('closeWindow').onclick=()=>{if(cardOrigin)exit();else $('home').onclick();};
 viewer.addEventListener('close',cleanup);
 addEventListener('message',e=>{
  if(!viewer.open||panel!==0||e.source!==dock.querySelector('iframe')?.contentWindow||e.data?.studio!=='clay-nav')return;
@@ -449,7 +479,7 @@ select(0);
    const facts=make('dl');
    for(const [term,desc] of [['Что сделал',p.made],['Результат',p.result]]){facts.append(make('dt',term),make('dd',desc));}
    const links=make('div');links.className='card-actions';
-   const open=make('button','Открыть демо');open.type='button';open.onclick=()=>{select(i);window.enterStudio();};
+   const open=make('button','Открыть демо');open.type='button';open.onclick=()=>enter(false,{button:open,index:i,y:scrollY});
    links.append(open);
    for(const [label,url] of p.links||[]){
      if(!/код|о программе|скачать/i.test(label))continue;
