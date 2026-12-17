@@ -8,6 +8,8 @@ const personal=[
  {lead:'Собрал учебную конфигурацию, чтобы разобраться, как 1С ведёт остатки товаров.',made:'Настроил поступление, продажи, перемещение и списание.',result:'Могу проверить остатки по складам и собрать складской отчёт.'}
 ];
 projects.forEach((p,i)=>Object.assign(p,personal[i]));
+const projectCount=projects.length+' проектов';
+const poleIndex=5;
 
 let current=0, panel=-1, screen=0, opener=null, didOpen=false, busy=false;
 const viewer=$('viewer'),dock=$('dock');
@@ -35,16 +37,17 @@ function select(i){
  });
  document.querySelectorAll('.sceneTab').forEach((el,j)=>el.setAttribute('aria-pressed',String(j===current)));
  $('sceneProject').value=String(current);
- $('visualFallback').src=current===4?ONEC_PREVIEW:current===2?ATLAS_PREVIEW:current===3?DL_PREVIEW:current===1?SHORTS_PREVIEW:CONTENT.pics[0];$('visualFallback').hidden=$('display3d').classList.contains('rendered');
+ $('visualFallback').src=previews[current];$('visualFallback').hidden=$('display3d').classList.contains('rendered');
  window.renderScreen?.(current);
 }
-const shortNames=['Clayler SEO','Shorts','ATLAS','Загрузчик','1С: Магазин'];
+const shortNames=['Clayler SEO','Shorts','ATLAS','Загрузчик','1С: Магазин','Поле проекта'];
 const appMarks=[
  ['#454b52','#e7c7a6','Аудит сайтов','<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.8 4.8M7.8 10.5l1.8 1.8 3.8-4"/>'],
  ['#54403e','#f2c8bc','Видеомонтаж','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14m10-14v14M3 9h4m-4 6h4m10-6h4m-4 6h4m-7-5-2 2 2 2"/>'],
  ['#3d515f','#c4e1f4','Локализация игр','<path d="M13 14H8l-4 3v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3m-9-.5h5m-2.5 0v3M14 19h2l4 2v-3a2 2 0 0 0 1-2v-3a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 1 2z"/>'],
  ['#4c4a59','#ddd1f2','Загрузка видео','<path d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'],
- ['#5b4b38','#f5d399','Складской учёт','<path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4m-9 4v9M7.5 6l9 4v4"/>']
+ ['#5b4b38','#f5d399','Складской учёт','<path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4m-9 4v9M7.5 6l9 4v4"/>'],
+ ['#364941','#cae7a5','Холст · демо','<rect x="3.5" y="4.5" width="7" height="6" rx="1"/><rect x="13.5" y="13.5" width="7" height="6" rx="1"/><path d="M7 10.5v4a2 2 0 0 0 2 2h4.5M14.5 6.5h5m-2.5-2.5v5"/>']
 ];
 for(const [i,p] of projects.entries()){
  const t=make('button',shortNames[i]);t.className='sceneTab';t.type='button';t.setAttribute('aria-label',p.name);t.onclick=()=>select(i);$('sceneTabs').append(t);
@@ -70,17 +73,21 @@ function showWindow(i){
  $('taskopen').textContent=i<0?'':projects[i].name;
  $('deskArrange').hidden=i>=0;
  window.desktopMode?.(i<0);
- $('deskState').textContent=i<0?'5 проектов':'Тестовые данные';
+ $('deskState').textContent=i<0?projectCount:i===poleIndex?'Демо без сохранения':'Тестовые данные';
  $('viewerNote').textContent=i<0?'Рабочий стол':'Окно проекта';
  $('deskicons').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
  if(i<0){dock.replaceChildren();return;}
  $('viewerTitle').textContent=projects[i].name;
- if(i===0)showClay(0);else if(i===4)showOnec();else if(i===2)showAtlas();else if(i===3)showDownloader();else if(i===1)showShorts();else showSample(i);
+ if(i===poleIndex)showPole();else if(i===0)showClay(0);else if(i===4)showOnec();else if(i===2)showAtlas();else if(i===3)showDownloader();else if(i===1)showShorts();else showSample(i);
 }
 function launch(i){select(i);showWindow(current);}
 function showClay(n,query=''){
  screen=n;
  const frame=make('iframe');frame.title='Clayler SEO — '+labels[n];frame.setAttribute('sandbox','allow-scripts');frame.src=CONTENT.frames[n]+(query?'?demoQuery='+encodeURIComponent(query):'');dock.replaceChildren(frame);
+}
+function showPole(){
+ const frame=make('iframe');frame.title='Поле проекта: интерактивное демо';frame.setAttribute('sandbox','allow-scripts');
+ frame.src=POLE_FRAME;dock.replaceChildren(frame);
 }
 function showShorts(){
  const frame=make('iframe');frame.title='Shorts — интерактивный терминал';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('allow','clipboard-write');
@@ -146,7 +153,7 @@ select(0);
  let saved=null,spec=null,cells=[],drag=null,box=null,selected=new Set(),mode=false,pick=-1,ignoreClick=false,storageOK=true;
  try{
   const v=JSON.parse(localStorage.getItem(key));
-  if(Array.isArray(v)&&v.length===icons.length&&v.every(a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isFinite(n)&&n>=0&&n<=1)))saved=v;
+  if(Array.isArray(v)&&(v.length===icons.length||v.length===icons.length-1)&&v.every(a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isFinite(n)&&n>=0&&n<=1)))saved=v;
  }catch{}
  function xy(el,x,y){el.style.left=x+'px';el.style.top=y+'px';}
  function near(x,y,s){return clamp(Math.round(x/s.dx),0,s.cols-1)+s.cols*clamp(Math.round(y/s.dy),0,s.rows-1);}
@@ -173,6 +180,7 @@ select(0);
     all.sort((a,b)=>dist(a)-dist(b)||a-b);
     return all.shift();
    });
+   while(cells.length<icons.length)cells.push(all.shift());
   }else cells=icons.map((_,i)=>i);
   draw();
  }
@@ -233,7 +241,7 @@ select(0);
   });
   if(announce){
    const n=selected.size;
-   status.textContent=n===0?'5 проектов':n===1?'Выбран 1 ярлык':'Выбрано '+n+(n<5?' ярлыка':' ярлыков');
+   status.textContent=n===0?projectCount:n===1?'Выбран 1 ярлык':'Выбрано '+n+(n<5?' ярлыка':' ярлыков');
   }
  }
  function paintBox(e){
@@ -264,7 +272,7 @@ select(0);
  function toggle(on){
   endBox(true);mode=on;choose(-1);desk.classList.toggle('is-arranging',mode);
   arrange.setAttribute('aria-pressed',String(mode));arrange.textContent=mode?'Готово':'Расставить ярлыки';
-  reset.hidden=!mode;status.textContent=mode?'Выберите ярлык, затем место или другой ярлык.':'5 проектов';
+  reset.hidden=!mode;status.textContent=mode?'Выберите ярлык, затем место или другой ярлык.':projectCount;
  }
  function abort(){
   if(drag){drag.members.forEach(j=>icons[j].classList.remove('isDragging'));drag=null;}

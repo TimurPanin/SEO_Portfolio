@@ -237,7 +237,7 @@ header{border-color:#ad9e89}
 .stage #wireInfo .control[aria-pressed=true]{background:#e8dfd0;border-color:#6f7a7f;color:#2d3e48}
 .stage .mouseHUD .control{color:#f8f2e7;border-color:#7e8990;background:#333c42ed}
 .scenePicker{display:block;min-width:0;padding:5px 12px}
-.tabRail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;width:100%;gap:3px}
+.tabRail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;width:100%;gap:3px}
 .sceneTab{display:block;min-width:0;min-height:44px;padding:3px 4px 2px;background:none;border:0;border-bottom:2px solid transparent;text-align:center;line-height:1.22;color:#5a5348;font:550 clamp(11px,1vw,13px)/1.22 var(--body);overflow-wrap:normal}
 .sceneTab:hover{background:#ded3c1;color:#303941}
 .sceneTab[aria-pressed=true]{color:#283b4b;border-bottom-color:#536c81;font-weight:680}

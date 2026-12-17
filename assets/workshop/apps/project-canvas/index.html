@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Поле проекта · живое демо</title>
+<link rel="stylesheet" href="./board.css">
+<script src="./board.js" defer></script>
+</head>
+<body data-theme="graphite" class="demo-board">
+<div class="workspace">
+  <main class="stage" id="stage">
+    <svg id="board" class="board" xmlns="http://www.w3.org/2000/svg" aria-label="Холст проекта" tabindex="0">
+      <defs><pattern id="grid" patternUnits="userSpaceOnUse" width="24" height="24"><circle id="dot" cx="1" cy="1" r="0.8" fill="var(--grid-dot,#454951)"/></pattern></defs>
+      <rect id="paper" width="100%" height="100%" fill="url(#grid)"/><g id="world"></g><g id="selection" aria-hidden="true"></g>
+    </svg>
+    <nav id="toolbar" class="toolbar" aria-label="Инструменты холста"></nav>
+    <div id="toolPopover" class="tool-popover" hidden></div>
+    <div id="quickBar" class="contextbar" role="toolbar" aria-label="Действия с выбранным объектом" hidden></div>
+    <nav id="partScope" class="contextbar part-scope" aria-label="Что редактировать в карточке" hidden>
+      <button id="scopePhoto" type="button" aria-pressed="true">Фото</button>
+      <button id="scopeText" type="button" aria-pressed="false">Текст</button>
+      <button id="scopeEditContent" type="button">Заменить фото</button>
+      <button id="scopeWhole" type="button">Вся карточка</button>
+    </nav>
+    <div id="quickColors" class="contextbar color-pop" aria-label="Цвет выбранного объекта" hidden></div>
+    <section id="objectRotation" class="angle-menu" aria-label="Поворот объекта" hidden>
+      <div class="angle-head"><label for="objectAngleRange">Угол объекта</label><label class="angle-value"><input type="number" id="objectAngleNumber" aria-label="Точный угол объекта" step="1" value="0" inputmode="decimal"><span aria-hidden="true">°</span></label></div>
+      <input id="objectAngleRange" type="range" min="-180" max="180" step="1" value="0">
+      <div class="angle-presets"><button id="objectAngleBack" type="button" aria-label="Повернуть объект влево на 15 градусов">−15°</button><button type="button" data-object-angle="0">0°</button><button type="button" data-object-angle="45">45°</button><button type="button" data-object-angle="90">90°</button><button type="button" data-object-angle="180">180°</button><button id="objectAngleForward" type="button" aria-label="Повернуть объект вправо на 15 градусов">+15°</button></div>
+    </section>
+    <div class="view-controls" aria-label="Масштаб и навигация">
+      <button id="undo" class="icon-btn" title="Отменить (Ctrl+Z)" aria-label="Отменить"></button><button id="redo" class="icon-btn" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить"></button>
+      <button id="zoomOut" class="icon-btn" title="Отдалить" aria-label="Отдалить"></button><button id="zoomValue" class="quiet" title="Вернуть 100%">100%</button><button id="zoomIn" class="icon-btn" title="Приблизить" aria-label="Приблизить"></button><button id="fit" class="icon-btn" title="Весь холст (1)" aria-label="Весь холст"></button><button id="toggleMap" class="icon-btn" aria-pressed="false" title="Мини-карта" aria-label="Мини-карта"></button>
+    </div>
+    <svg id="minimap" class="minimap" viewBox="0 0 160 102" tabindex="0" role="button" aria-label="Мини-карта проекта" hidden></svg>
+    <div id="inlineViewport"><textarea id="inlineEdit" aria-label="Редактировать текст" hidden></textarea></div>
+    <div id="textEditBar" class="contextbar text-edit-bar" role="group" aria-label="Оформление всего текстового блока" hidden>
+      <select id="editFont" aria-label="Шрифт блока" title="Шрифт блока"></select>
+      <input id="editSize" type="number" min="8" max="300" step="1" aria-label="Размер текста блока" title="Размер текста блока">
+      <button id="editBold" type="button" aria-pressed="false" aria-label="Жирность всего блока" title="Жирность всего блока">Ж</button>
+      <select id="editAlign" aria-label="Выравнивание блока" title="Выравнивание блока"><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select>
+      <select id="editVertical" aria-label="Положение по высоте" title="Положение текста по высоте"><option value="">По умолчанию</option><option value="top">Сверху</option><option value="middle">Посередине</option><option value="bottom">Снизу</option></select>
+      <input id="editGap" type="number" min="0" max="200" step="1" placeholder="0" aria-label="Интервал после абзаца" title="Интервал после абзаца">
+      <button id="editBullets" type="button" aria-label="Список с точками" title="Список с точками">• ☰</button>
+      <button id="editNumbering" type="button" aria-label="Нумерованный список" title="Нумерованный список">1. ☰</button>
+      <input id="editColor" type="color" aria-label="Цвет текста блока" title="Цвет текста блока">
+      <button id="editCancel" type="button" aria-label="Отменить правку" title="Отменить правку (Esc)">×</button>
+      <button id="editDone" class="edit-done" type="button" title="Сохранить правку (Ctrl+Enter)">Готово</button>
+    </div>
+  </main>
+  <header class="topbar">
+    <div class="brand"><button id="toggleProjects" class="project-trigger" aria-label="Проекты" aria-controls="projects" aria-expanded="false" title="Проекты (Ctrl+O)"><span id="projectsIcon" aria-hidden="true"></span><strong id="boardName">Загрузка…</strong><span id="projectsChevron" aria-hidden="true"></span></button></div>
+    <div class="top-actions">
+      <span class="demo-tag"><strong>Демо</strong><span>Изменения не сохраняются</span></span>
+      <button id="resetDemo" type="button" class="quiet" title="Вернуть исходную доску">Сбросить</button>
+      <button id="saveState" class="icon-btn save-dot" aria-label="Загрузка" title="Состояние автосохранения"><span aria-hidden="true"></span></button>
+      <button id="themeBtn" class="icon-btn" aria-label="Сменить тему" title="Сменить тему"></button>
+      <button id="menuBtn" class="icon-btn" aria-label="Меню холста" aria-expanded="false" aria-controls="boardMenu" title="Меню холста"></button>
+    </div>
+  </header>
+  <div id="boardMenu" hidden>
+    <button id="toggleLayers" aria-expanded="false" aria-controls="layersPanel" type="button">Слои <kbd>L</kbd></button>
+    <button id="findOnBoard" type="button">Найти на холсте <kbd>Ctrl K</kbd></button>
+    <button id="toggleInspector" aria-expanded="false" type="button">Свойства и рамки</button>
+    <button id="backupBtn" type="button">Резервные копии</button>
+    <button id="gridBtn" type="button" aria-pressed="true">Скрыть сетку</button>
+    <button id="cleanBtn" type="button" aria-pressed="false">Только холст</button>
+    <button id="helpBtn" type="button">Горячие клавиши</button>
+  </div>
+  <div id="layerMenu" class="layer-menu" role="group" aria-label="Порядок объектов" hidden>
+    <button type="button" data-layer-command="front">На передний план <kbd>Shift PgUp</kbd></button>
+    <button type="button" data-layer-command="forward">На шаг вперёд <kbd>PgUp</kbd></button>
+    <button type="button" data-layer-command="backward">На шаг назад <kbd>PgDn</kbd></button>
+    <button type="button" data-layer-command="back">На задний план <kbd>Shift PgDn</kbd></button>
+    <button id="layersFromContext" type="button">Открыть слои <kbd>L</kbd></button>
+  </div>
+  <aside id="layersPanel" class="layers-panel" aria-label="Слои холста" hidden>
+    <div class="panel-head"><h2>Слои</h2><button id="closeLayers" class="icon-btn" type="button" aria-label="Закрыть слои" title="Закрыть слои">×</button></div>
+    <input id="layerSearch" type="search" aria-label="Поиск по слоям" placeholder="Найти объект…">
+    <div id="layerList" aria-label="Список слоёв"></div>
+  </aside>
+  <aside id="projects" class="sidebar" aria-label="Проекты" inert>
+    <div class="panel-head"><h2>Проекты</h2><div class="panel-actions"><button id="addProject" class="icon-btn primary" title="Новый проект" aria-label="Новый проект"></button><button id="closeProjects" class="icon-btn" title="Закрыть проекты" aria-label="Закрыть проекты"></button></div></div>
+    <div class="project-search"><input type="search" id="search" aria-label="Поиск проектов" placeholder="Поиск…"></div>
+    <div id="projectList"></div>
+    <div class="panel-bottom"><button id="trashBtn" class="quiet">Корзина <span id="trashCount" class="count">0</span></button></div>
+  </aside>
+  <aside id="inspector" class="inspector" aria-label="Свойства и рамки" inert>
+    <div class="panel-head"><h2 id="inspectorTitle">Обзор</h2><button id="closeInspector" class="icon-btn" title="Закрыть свойства" aria-label="Закрыть свойства"></button></div>
+    <div id="inspectorBody"></div>
+  </aside>
+</div>
+<button id="showChrome" class="icon-btn" title="Показать интерфейс (Tab)" aria-label="Показать интерфейс" hidden></button>
+<span id="toolHint" class="sr-only"></span><span id="boardMetrics" class="sr-only"></span>
+<dialog id="dialog"><form id="dialogForm"><div class="panel-head"><h2 id="dialogTitle"></h2><button type="button" class="icon-btn" id="closeDialog" aria-label="Закрыть"></button></div><div id="dialogBody"></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" multiple hidden>
+<input type="file" id="importFile" accept=".json,.pole,application/json" hidden>
+</body></html>
