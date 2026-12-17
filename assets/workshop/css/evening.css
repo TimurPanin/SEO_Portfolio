@@ -207,5 +207,7 @@ footer>b {color:#f5eee4;}
  #workbench .scene-intro .scene-role{margin-top:8px;font-size:13px!important;}
 }
 
-/* Measure the same desktop when the modal is closed, with no input or paint. */
-#viewer:not([open]) {display:flex;flex-direction:column;visibility:hidden;pointer-events:none;}
+/* A closed dialog stays out of the paint tree, except during synchronous layout reads. */
+#viewer:not([open])[data-measure-desktop] {
+ display:flex;flex-direction:column;visibility:hidden;pointer-events:none;opacity:0;isolation:isolate;
+}

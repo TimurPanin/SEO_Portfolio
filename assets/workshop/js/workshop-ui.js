@@ -151,7 +151,12 @@ select(0);
   ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
  }
- window.paintWorkshopDesktop=(ctx,w,h)=>{
+ function measureDesktop(fn){
+  if(viewer.open||viewer.hasAttribute('data-measure-desktop'))return fn();
+  viewer.setAttribute('data-measure-desktop','');
+  try{return fn();}finally{viewer.removeAttribute('data-measure-desktop');}
+ }
+ window.paintWorkshopDesktop=(ctx,w,h)=>measureDesktop(()=>{
   if(!spec||desk.dataset.mode!=='home')return false;
   const root=surface.getBoundingClientRect(), bar=viewer.querySelector('.taskbar');
   const footer=bar.getBoundingClientRect(), deskHeight=Math.round(h*spec.h/(spec.h+footer.height));
@@ -199,14 +204,15 @@ select(0);
   ctx.fillText($('home').textContent.trim(),16*sx,(deskHeight+h)/2);
   ctx.textAlign='right';ctx.fillText(projectCount,w-16*sx,(deskHeight+h)/2);
   return true;
- };
+ });
  document.fonts?.ready.then(()=>layout());
  function draw(){
   if(!spec)return;
   icons.forEach((b,i)=>{xy(b,...pos(cells[i]));b.dataset.cell=String(cells[i]);});
   window.renderScreen?.();
  }
- function layout(){
+ function layout(){return measureDesktop(layoutDesktop);}
+ function layoutDesktop(){
   const w=surface.clientWidth,h=surface.clientHeight;
   if(!w||!h||drag)return;
   const pad=w<600?8:16;
@@ -329,9 +335,10 @@ select(0);
  }
  window.desktopMode=home=>{abort();toggle(false);selectIcons([]);if(home)requestAnimationFrame(layout);};
  if(window.ResizeObserver){
-  const deskResize=new ResizeObserver(layout);
+  const deskResize=new ResizeObserver(()=>{if(viewer.open)layout();});
   deskResize.observe(surface);icons.forEach(b=>deskResize.observe(b));
- }else addEventListener('resize',layout);
+ }
+ addEventListener('resize',layout);
  layout();
  arrange.onclick=()=>toggle(!mode);
  reset.onclick=()=>{saved=null;try{localStorage.removeItem(key);}catch{}choose(-1);layout();status.textContent='Исходная раскладка восстановлена';};
