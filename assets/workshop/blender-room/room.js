@@ -6,7 +6,6 @@ const path = name => new URL('./scenes/'+name,import.meta.url).href;
 const pos=(x,y,z)=>new T.Vector3(x/.2685,y/.2685-2.811,z/.2685);
 const moods={
  day:{sky:0xd9e8ff, ground:0x9b816d, ambient:1.55, window:1.16, color:0xdce9ff, bounce:.25},
- evening:{sky:0xb8cdef, ground:0x7d6384, ambient:.90, window:.50, color:0xc2d6ff, bounce:.16},
  night:{sky:0x8db3ff, ground:0x423e62, ambient:.43, window:.17, color:0x98baff, bounce:.08}
 };
 function buildBatches(model, targetFor){
@@ -40,12 +39,12 @@ function buildBatches(model, targetFor){
 export async function makeBlenderRoom({screenTexture}){
  const loader=new GLTFLoader(), textureLoader=new T.TextureLoader();
  const [glb,...skies]=await Promise.all([
-   loader.loadAsync(path('room.glb')),
-   ...['day','evening','night_concept'].map(n=>textureLoader.loadAsync(path(n+'.webp')))
+   loader.loadAsync(path('room.glb?v=2')),
+   ...['day','night_concept'].map(n=>textureLoader.loadAsync(path(n+'.webp')))
  ]);
  const scene=new T.Scene(),model=glb.scene;
  for(const tex of skies){tex.colorSpace=T.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true}
- const sky=Object.fromEntries(['day','evening','night'].map((m,i)=>[m,skies[i]]));
+ const sky=Object.fromEntries(['day','night'].map((m,i)=>[m,skies[i]]));
  model.scale.setScalar(1/.2685);model.position.y=-2.811;model.updateMatrixWorld(true);
  const byName=n=>model.getObjectByName(n);
  const screen=byName('Screen_Surface'), windowPanel=byName('Window_Backdrop');
@@ -53,16 +52,16 @@ export async function makeBlenderRoom({screenTexture}){
  // glTF UVs use the reverse vertical origin from a site's CanvasTexture.
  const live=screenTexture.clone();live.flipY=false;live.colorSpace=T.SRGBColorSpace;live.needsUpdate=true;
  screen.material=new T.MeshBasicMaterial({map:live,toneMapped:false,side:T.DoubleSide});
- windowPanel.material=new T.MeshBasicMaterial({map:sky.evening,toneMapped:false,side:T.DoubleSide});
+ windowPanel.material=new T.MeshBasicMaterial({map:sky.night,toneMapped:false,side:T.DoubleSide});
  const art=byName('Print');
  if(art?.material?.map)art.material=new T.MeshBasicMaterial({map:art.material.map,color:0xdfd7bf,toneMapped:false,side:T.DoubleSide});
  const lamps=new Set(['Base','Foot','Post','Neck','Lampshade','Piping','Piping001','Diffuser','Bulb','Lamp_Switch']);
- const drawer=new Set(['Drawer_Top','Pull','Tray','Back','Rail','Rail001']);
+ const drawer=byName('Drawer_Top');
  const clean=n=>n.replace(/\.(\d+)$/,'$1');
  const matches=(o,root)=>{for(let p=o;p;p=p.parent)if(p===root)return true;return false};
  const pc=byName('PC');
  const targets={monitor:[],lamp:[],drawer:[],tower:[]};
- const targetFor=o=>o===screen?'monitor':matches(o,pc)?'tower':lamps.has(clean(o.name))?'lamp':drawer.has(clean(o.name))?'drawer':null;
+ const targetFor=o=>o===screen?'monitor':matches(o,pc)?'tower':lamps.has(clean(o.name))?'lamp':matches(o,drawer)?'drawer':null;
  const pivot=new T.Group(),moving=new T.Group();pivot.add(moving);pivot.add(model);
  model.updateMatrixWorld(true);
  model.traverse(o=>{
@@ -85,14 +84,14 @@ export async function makeBlenderRoom({screenTexture}){
        shade=output.getObjectByName('Lampshade')?.material,
        switchMat=output.getObjectByName('Lamp_Switch')?.material;
  const center=o=>new T.Box3().setFromObject(o).getCenter(new T.Vector3());
- const anchors={monitor:center(screen),lamp:center(byName('Lampshade')),drawer:center(byName('Drawer_Top')),tower:center(byName('Tower')),steam:pos(.89,.92,.405),bloom:beam.position.clone()};
+ const anchors={monitor:center(screen),lamp:center(byName('Lampshade')),drawer:center(byName('Drawer_Top')),tower:center(byName('Tower')),bloom:beam.position.clone()};
  let lastScreen=-1,lastPower;
  function setMood(name){
    const m=moods[name];area.color.set(m.sky);area.groundColor.set(m.ground);area.intensity=m.ambient;
    win.intensity=m.window;win.color.set(m.color);soft.intensity=m.bounce;
    windowPanel.material.map=sky[name];
  }
- setMood('evening');
+ setMood('night');
  function render(renderer,camera,power,drawerSlide){
    if(lastScreen!==screenTexture.version){lastScreen=screenTexture.version;live.needsUpdate=true;}
    if(lastPower!==power){

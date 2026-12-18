@@ -7,7 +7,6 @@
     staticMode=true;
     box.classList.remove('rendered');
     box.classList.add('still');
-    const times=document.querySelector('#roomTimes');if(times)times.hidden=true;
     window.zoomScene=null;window.resetZoom=null;window.renderScreen=null;
     const narrow=matchMedia('(max-width:680px)');
     const stills={"wideday": "/assets/workshop/media/wideday.webp", "slimday": "/assets/workshop/media/slimday.webp", "widenight": "/assets/workshop/media/widenight.webp", "slimnight": "/assets/workshop/media/slimnight.webp"};
@@ -288,12 +287,10 @@ function resolution(sharp){
 
     const scene=new T.Scene();scene.userData.evening=true;
     const camera=new T.PerspectiveCamera(36,1,.1,65);
-    const times=document.querySelector('#roomTimes');
-    let blendRoom=null, legacyPeripherals=null, roomMood='evening';
+    let blendRoom=null, legacyPeripherals=null, roomMood='night';
     function chooseRoomTime(name){
-      if(!blendRoom||!['day','evening','night'].includes(name))return;
+      if(!blendRoom)return;
       roomMood=name;blendRoom.setMood(name);canvas.dataset.roomTime=name;
-      for(const button of times.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===name));
       queue();
     }
     const pos3=(name,fallback)=>blendRoom?blendRoom.anchor(name):fallback;
@@ -990,6 +987,7 @@ function resolution(sharp){
     function paintScene(){
       frame=0;const k=soften?1:.24;power+=(goal-power)*(soften?1:.28);lensMat.color.copy(tempL.copy(lensDark).lerp(lensLit,power));switchMat.color.copy(tempS.copy(lampDark).lerp(lampLit,power));angle+=(targetAngle-angle)*k;pitch+=(targetPitch-pitch)*k;zoom+=(zoomTarget-zoom)*k;
       drawerSlide+=(drawerGoal-drawerSlide)*(soften?1:.25);drawer.position.z=drawerSlide;
+      canvas.dataset.drawerTravel=drawerSlide.toFixed(5);
       const framing=baseDist+.53*Math.sin(angle)**2;
       dist=framing+(Math.max(3.54,3.8/camera.aspect)-framing)*zoom;
       const t=focus.clone().lerp(pos3('monitor',new T.Vector3(-.46,1.68,-.36)),zoom);
@@ -1011,7 +1009,7 @@ function resolution(sharp){
          try{
            renderer.autoClear=true;blendRoom.render(renderer,camera,power,drawerSlide);
            renderer.autoClear=false;
-           u.power.value=power;u.kbOn.value=kbRGB?1:0;u.evening.value=roomMood==='day'?0:roomMood==='night'?.85:.58;
+           u.power.value=power;u.kbOn.value=kbRGB?1:0;u.evening.value=roomMood==='day'?0:.85;
            renderer.render(legacyPeripherals(),camera);
            canvas.dataset.calls=renderer.info.render.calls;canvas.dataset.triangles=renderer.info.render.triangles;
          }finally{renderer.autoClear=oldAutoClear;renderer.info.autoReset=resetInfo;}
@@ -1023,8 +1021,8 @@ function resolution(sharp){
       const pr=pos3('monitor',screenObject.getWorldPosition(new T.Vector3())).project(camera);
       const bloomNode=document.querySelector('#practicalBloom');
       const steamNode=document.querySelector('#cupSteam');
-      if(!inspecting){
-        const sp=pos3('steam',tea.localToWorld(new T.Vector3(0,.27,0))).project(camera);
+      if(!inspecting&&!blendRoom){
+        const sp=tea.localToWorld(new T.Vector3(0,.27,0)).project(camera);
         steamNode.style.left=((sp.x+1)*50)+'%';steamNode.style.top=((1-sp.y)*50)+'%';
         steamNode.style.opacity=Math.max(0,.74-zoom*1.35).toFixed(3);
       }else steamNode.style.opacity='0';
@@ -1068,23 +1066,21 @@ function resolution(sharp){
     document.querySelector('#rendererLabel').textContent='3D-обзор · WebGL';
     renderScreen();
     if(new URLSearchParams(location.search).get('room')!=='original'){
-      import('../blender-room/room.js?v=1').then(({makeBlenderRoom})=>makeBlenderRoom({screenTexture:tex})).then(loaded=>{
+      import('../blender-room/room.js?v=2').then(({makeBlenderRoom})=>makeBlenderRoom({screenTexture:tex})).then(loaded=>{
         if(staticMode)return;
         const oldProps=new T.Scene();oldProps.add(kb.clone(true),mouse.clone(true));
         legacyPeripherals=compileModel(oldProps);
         blendRoom=loaded;canvas.dataset.roomModel='blender';canvas.dataset.peripherals='original';
-        chooseRoomTime(lampOn?'evening':'day');
-        times.hidden=false;
-        for(const button of times.querySelectorAll('button'))button.addEventListener('click',()=>chooseRoomTime(button.value));
-        objectUI.lamp?.setAttribute('aria-label','Лампа: включить или выключить');
-        const lampText=objectUI.lamp?.querySelector('span');if(lampText)lampText.textContent='Лампа';
+        chooseRoomTime(lampOn?'night':'day');
+        objectUI.lamp?.setAttribute('aria-label','Лампа: переключить день и ночь');
+        const lampText=objectUI.lamp?.querySelector('span');if(lampText)lampText.textContent='День / ночь';
       }).catch(error=>{console.warn('Blender room unavailable; using original room.',error);});
     }
     window.zoomScene=(cb)=>{if(inspecting)inspectMouse(false);zoomTarget=1;queue();setTimeout(cb,285);};
     window.resetZoom=()=>{zoomTarget=0;queue();};
     const originalLamp=window.setSceneLamp;
     objectUI.lamp?.setAttribute('aria-pressed','true');
-    window.setSceneLamp=on=>{skyPlane.material.map=on?skyTex:dayTexture;objectUI.lamp?.setAttribute('aria-pressed',String(on));originalLamp(on);};
+    window.setSceneLamp=on=>{skyPlane.material.map=on?skyTex:dayTexture;objectUI.lamp?.setAttribute('aria-pressed',String(on));if(blendRoom)chooseRoomTime(on?'night':'day');originalLamp(on);};
     const ray=new T.Raycaster();
     function hits(ev){
       const r=canvas.getBoundingClientRect();
