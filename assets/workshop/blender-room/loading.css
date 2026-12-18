@@ -1,0 +1,8 @@
+#roomPoster{display:none;pointer-events:none}
+#display3d.blend-start{background:#1d2129}
+#display3d.blend-start #roomPoster{display:block;position:absolute;inset:0}
+#roomPoster img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+#display3d.blend-start :is(#world,#visualFallback,#practicalBloom,#cupSteam){visibility:hidden}
+.stage:has(#display3d.blend-start) .scene-targets{visibility:hidden}
+#display3d.still #visualFallback{object-position:center}
+@media(prefers-reduced-motion:reduce){#cupSteam :is(.ribbon-a,.ribbon-b,.ribbon-c){animation:none;opacity:.29}}

@@ -12,7 +12,7 @@ function buildBatches(model, targetFor){
  const buckets=new Map(),output = new T.Group(), front=new T.Group();
  output.add(front); model.updateMatrixWorld(true);
  model.traverse(o=>{
-   if(!o.isMesh)return;
+   if(!o.isMesh||/^Steam(?:[.\d]+)?$/.test(o.name))return;
    const hit=targetFor(o);
    const moving=hit==='drawer';
    const single=['Screen_Surface','Window_Backdrop','Diffuser','Bulb','Lamp_Switch','Lampshade'].includes(o.name);
@@ -52,7 +52,21 @@ export async function makeBlenderRoom({screenTexture}){
  // glTF UVs use the reverse vertical origin from a site's CanvasTexture.
  const live=screenTexture.clone();live.flipY=false;live.colorSpace=T.SRGBColorSpace;live.needsUpdate=true;
  screen.material=new T.MeshBasicMaterial({map:live,toneMapped:false,side:T.DoubleSide});
- windowPanel.material=new T.MeshBasicMaterial({map:sky.night,toneMapped:false,side:T.DoubleSide});
+ // Both images stay resident, so reversing a transition never flashes or reloads.
+ const windowMix={value:1};
+ windowPanel.material=new T.ShaderMaterial({
+   side:T.DoubleSide,toneMapped:false,
+   uniforms:{dayMap:{value:sky.day},nightMap:{value:sky.night},nightMix:windowMix},
+   vertexShader:'varying vec2 viewUv; void main(){viewUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+   fragmentShader:`varying vec2 viewUv;
+     uniform sampler2D dayMap;
+     uniform sampler2D nightMap;
+     uniform float nightMix;
+     void main(){
+       gl_FragColor=mix(texture2D(dayMap,viewUv),texture2D(nightMap,viewUv),nightMix);
+       #include <colorspace_fragment>
+     }`
+ });
  const art=byName('Print');
  if(art?.material?.map)art.material=new T.MeshBasicMaterial({map:art.material.map,color:0xdfd7bf,toneMapped:false,side:T.DoubleSide});
  const lamps=new Set(['Base','Foot','Post','Neck','Lampshade','Piping','Piping001','Diffuser','Bulb','Lamp_Switch']);
@@ -84,18 +98,26 @@ export async function makeBlenderRoom({screenTexture}){
        shade=output.getObjectByName('Lampshade')?.material,
        switchMat=output.getObjectByName('Lamp_Switch')?.material;
  const center=o=>new T.Box3().setFromObject(o).getCenter(new T.Vector3());
- const anchors={monitor:center(screen),lamp:center(byName('Lampshade')),drawer:center(byName('Drawer_Top')),tower:center(byName('Tower')),bloom:beam.position.clone()};
+ const anchors={monitor:center(screen),lamp:center(byName('Lampshade')),drawer:center(byName('Drawer_Top')),tower:center(byName('Tower')),bloom:beam.position.clone(),steam:pos(.666,.831,.182)};
+ const wallEdge=(name,side,fallback)=>{const o=byName(name);return o?new T.Box3().setFromObject(o)[side].x:fallback;};
+ const cameraBounds=[wallEdge('Side','max',-6.83)+.24,wallEdge('Side001','min',6.83)-.24];
  let lastScreen=-1,lastPower;
- function setMood(name){
-   const m=moods[name];area.color.set(m.sky);area.groundColor.set(m.ground);area.intensity=m.ambient;
-   win.intensity=m.window;win.color.set(m.color);soft.intensity=m.bounce;
-   windowPanel.material.map=sky[name];
+ const lerp=T.MathUtils.lerp;
+ const colors=Object.fromEntries(['sky','ground','color'].map(k=>[k,[new T.Color(moods.day[k]),new T.Color(moods.night[k])]]));
+ function applyLight(mix){
+   const {day,night}=moods;
+   area.color.copy(colors.sky[0]).lerp(colors.sky[1],mix);
+   area.groundColor.copy(colors.ground[0]).lerp(colors.ground[1],mix);
+   area.intensity=lerp(day.ambient,night.ambient,mix);
+   win.intensity=lerp(day.window,night.window,mix);
+   win.color.copy(colors.color[0]).lerp(colors.color[1],mix);
+   soft.intensity=lerp(day.bounce,night.bounce,mix);
+   windowMix.value=mix;
  }
- setMood('night');
  function render(renderer,camera,power,drawerSlide){
    if(lastScreen!==screenTexture.version){lastScreen=screenTexture.version;live.needsUpdate=true;}
    if(lastPower!==power){
-     lastPower=power;beam.intensity=8.5*power;
+     lastPower=power;applyLight(power);beam.intensity=8.5*power;
      if(diffuse?.emissive){diffuse.emissive.set(0xffbc75);diffuse.emissiveIntensity=.58*power;}
      if(bulb?.emissive){bulb.emissive.set(0xffc588);bulb.emissiveIntensity=1.5*power;}
      if(shade?.emissive){shade.emissive.set(0xd58b4f);shade.emissiveIntensity=.21*power;}
@@ -106,5 +128,5 @@ export async function makeBlenderRoom({screenTexture}){
  }
  const anchor=(name)=>anchors[name].clone().add(name==='drawer'?new T.Vector3(0,0,moving.position.z):new T.Vector3());
  const hits=ray=>Object.fromEntries(Object.entries(targets).map(([name,arr])=>[name,ray.intersectObjects(arr,false)[0]]));
- return {render,anchor,setMood,hits};
+ return {render,anchor,cameraBounds,hits};
 };

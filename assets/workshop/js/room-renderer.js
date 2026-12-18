@@ -2,15 +2,19 @@
   const box=document.querySelector('#display3d'), canvas=document.querySelector('#world'), fallback=document.querySelector('#visualFallback');
   const T=window.THREE;
   let staticMode=false;
+  const legacyOnly=new URLSearchParams(location.search).get('room')==='original';
+  let awaitingBlender=!legacyOnly;
+  const blendedStills=(narrow,on)=>
+    '/assets/workshop/blender-room/scenes/poster-'+(narrow?'slim':'wide')+'-'+(on?'night':'day')+'.webp';
   function still(err){
     if(staticMode)return;
     staticMode=true;
-    box.classList.remove('rendered');
+    box.classList.remove('rendered','blend-start');
     box.classList.add('still');
     window.zoomScene=null;window.resetZoom=null;window.renderScreen=null;
     const narrow=matchMedia('(max-width:680px)');
     const stills={"wideday": "/assets/workshop/media/wideday.webp", "slimday": "/assets/workshop/media/slimday.webp", "widenight": "/assets/workshop/media/widenight.webp", "slimnight": "/assets/workshop/media/slimnight.webp"};
-    const update=()=>{fallback.hidden=false; fallback.src=stills[(narrow.matches?'slim':'wide')+(lampOn?'night':'day')];};
+    const update=()=>{fallback.hidden=false; fallback.src=legacyOnly?stills[(narrow.matches?'slim':'wide')+(lampOn?'night':'day')]:blendedStills(narrow.matches,lampOn);};
     narrow.addEventListener?.('change',update);
     window.setSceneLamp=update;
     update();
@@ -19,6 +23,7 @@
     bar.innerHTML='<small>Статичный вид · WebGL недоступен</small><button type="button">Проекты</button><button type="button">День / вечер</button><button type="button">SEO-досье</button><a href="https://github.com/TimurPanin" target="_blank" rel="noopener noreferrer">GitHub ↗︎</a>';
     const [monitor,light,files]=bar.querySelectorAll('button');
     monitor.onclick=()=>window.enterDesktop();light.onclick=()=>toggleLamp();files.onclick=()=>window.openEveningCases();
+    if(!legacyOnly)light.textContent='Лампа · день / ночь';
     box.parentNode.querySelector('.scene-targets').hidden=true;
     box.parentNode.append(bar);
     fallback.alt='Рабочий стол Тимура. Откройте проекты кнопкой под сценой.';
@@ -287,14 +292,10 @@ function resolution(sharp){
 
     const scene=new T.Scene();scene.userData.evening=true;
     const camera=new T.PerspectiveCamera(36,1,.1,65);
-    let blendRoom=null, legacyPeripherals=null, roomMood='night';
-    function chooseRoomTime(name){
-      if(!blendRoom)return;
-      roomMood=name;blendRoom.setMood(name);canvas.dataset.roomTime=name;
-      queue();
-    }
+    let blendRoom=null, legacyPeripherals=null, lampTransition=null;
+    function chooseRoomTime(name){canvas.dataset.roomTime=name;}
     const pos3=(name,fallback)=>blendRoom?blendRoom.anchor(name):fallback;
-    canvas.dataset.roomModel='original';
+    canvas.dataset.roomModel=awaitingBlender?'loading':'original';
 
     const group=new T.Group();scene.add(group);
     const focus=new T.Vector3(-.40,-.33,-.01);
@@ -725,7 +726,13 @@ function resolution(sharp){
     add(new T.CylinderGeometry(.156,.151,.013,24),standard(0x5f3723),0,.217,0,tea);
     add(new T.TorusGeometry(.105,.026,7,22),standard(0xa6ad8f),.174,.135,0,tea);
     const tempL=new T.Color(),tempS=new T.Color(),lensDark=new T.Color(0x55514b),lensLit=new T.Color(0xffe7bb),lampDark=new T.Color(0x463b37),lampLit=new T.Color(0xffa75e);
-    window.setSceneLamp=(on)=>{goal=on?1:0;queue();};
+    function setLampGoal(on){
+      goal=on?1:0;
+      lampTransition=soften?null:{from:power,began:performance.now()};
+      if(soften)power=goal;
+      queue();
+    }
+    window.setSceneLamp=setLampGoal;
     // Compact tower under the right side, with a vented front and rear I/O.
     const wireSet=new T.Group();group.add(wireSet);
     const tower=new T.Group();tower.position.set(1.95,-1.943,.76);wireSet.add(tower);
@@ -972,28 +979,48 @@ function resolution(sharp){
     lineCable('usb',[usbDesk,[-.72,.016,.25],[-.83,-.016,-.71],[-.93,-.068,-1.73],[-.31,-.35,-1.68],[.82,-.408,-1.66],[1.90,-.43,-1.61],[1.823,-.71,-1.46],[1.73,-1.33,-.74],[1.721,-1.544,-.17],[1.721,-1.535,.039]],.016);
     for(const x of [-1.6,-.52,.56,1.74])cube(.072,.070,.116,x,-.389,-1.721,pcLip,wireSet);
 
+    function insideWalls(az,center,radius){
+      const bounds=blendRoom?.cameraBounds;
+      if(!bounds||radius<.1)return az;
+      const limit=x=>Math.asin(T.MathUtils.clamp((x-center)/radius,-1,1));
+      return T.MathUtils.clamp(az,limit(bounds[0]),limit(bounds[1]));
+    }
     const camLimits=()=>{
       if(inspecting){targetPitch=Math.max(-1.38,Math.min(1.38,targetPitch));return;}
       targetAngle=Math.max(-.86,Math.min(.86,targetAngle));
       targetPitch=Math.max(.13,Math.min(.42,targetPitch));
+      if(blendRoom){
+        const radius=(baseDist+.53)*Math.cos(targetPitch);
+        const az=insideWalls(targetAngle*.86+.035,focus.x,radius);
+        targetAngle=(az-.035)/.86;
+      }
     };
 
     const objectUI=Object.fromEntries([...document.querySelectorAll('.scene-target')].map(e=>[e.dataset.object,e]));
     window.eveningDrawer=on=>{drawerGoal=on?.34:0;queue();};
-    function paint(){
-      if(staticMode)return;
-      try {paintScene()}catch(e){still(e)}
+    function paint(now){
+      frame=0;
+      if(staticMode||awaitingBlender)return;
+      try {paintScene(now)}catch(e){still(e)}
     }
-    function paintScene(){
-      frame=0;const k=soften?1:.24;power+=(goal-power)*(soften?1:.28);lensMat.color.copy(tempL.copy(lensDark).lerp(lensLit,power));switchMat.color.copy(tempS.copy(lampDark).lerp(lampLit,power));angle+=(targetAngle-angle)*k;pitch+=(targetPitch-pitch)*k;zoom+=(zoomTarget-zoom)*k;
+    function paintScene(now){
+      const k=soften?1:.24;
+      if(lampTransition){
+        const t=T.MathUtils.clamp((now-lampTransition.began)/540,0,1);
+        power=T.MathUtils.lerp(lampTransition.from,goal,t*t*(3-2*t));
+        if(t===1){power=goal;lampTransition=null;}
+      }else power=goal;
+      canvas.dataset.lampMix=power.toFixed(5);
+      lensMat.color.copy(tempL.copy(lensDark).lerp(lensLit,power));switchMat.color.copy(tempS.copy(lampDark).lerp(lampLit,power));angle+=(targetAngle-angle)*k;pitch+=(targetPitch-pitch)*k;zoom+=(zoomTarget-zoom)*k;
       drawerSlide+=(drawerGoal-drawerSlide)*(soften?1:.25);drawer.position.z=drawerSlide;
       canvas.dataset.drawerTravel=drawerSlide.toFixed(5);
       const framing=baseDist+.53*Math.sin(angle)**2;
       dist=framing+(Math.max(3.54,3.8/camera.aspect)-framing)*zoom;
       const t=focus.clone().lerp(pos3('monitor',new T.Vector3(-.46,1.68,-.36)),zoom);
-      const az=(angle*.86+.035)*(1-zoom),el=pitch*(1-zoom);
+      const el=pitch*(1-zoom),az=insideWalls((angle*.86+.035)*(1-zoom),t.x,dist*Math.cos(el));
       camera.position.set(t.x+Math.sin(az)*Math.cos(el)*dist,t.y+Math.sin(el)*dist,t.z+Math.cos(az)*Math.cos(el)*dist);
       camera.lookAt(t);
+      canvas.dataset.cameraX=camera.position.x.toFixed(5);
       const unsettled=Math.abs(targetAngle-angle)+Math.abs(targetPitch-pitch)+Math.abs(zoomTarget-zoom)+Math.abs(goal-power)+Math.abs(drawerGoal-drawerSlide);
       const moving=!soften&&(unsettled>.006||!!gesture?.moved);
       resolution(!moving);
@@ -1009,11 +1036,12 @@ function resolution(sharp){
          try{
            renderer.autoClear=true;blendRoom.render(renderer,camera,power,drawerSlide);
            renderer.autoClear=false;
-           u.power.value=power;u.kbOn.value=kbRGB?1:0;u.evening.value=roomMood==='day'?0:.85;
+           u.power.value=power;u.kbOn.value=kbRGB?1:0;u.evening.value=.85*power;
            renderer.render(legacyPeripherals(),camera);
            canvas.dataset.calls=renderer.info.render.calls;canvas.dataset.triangles=renderer.info.render.triangles;
          }finally{renderer.autoClear=oldAutoClear;renderer.info.autoReset=resetInfo;}
        }else renderView(scene,camera);
+      if(!box.classList.contains('rendered')){box.classList.remove('blend-start');box.classList.add('rendered');fallback.hidden=true;}
       canvas.dataset.orbit=angle.toFixed(5);canvas.dataset.tilt=pitch.toFixed(5);
       const wp=dc.wall.clone().project(camera),sp=new T.Vector3(stripX,stripY,stripZ+.137).project(camera);
       canvas.dataset.socketX=(wp.x+1)/2;canvas.dataset.socketY=(1-wp.y)/2;
@@ -1021,10 +1049,10 @@ function resolution(sharp){
       const pr=pos3('monitor',screenObject.getWorldPosition(new T.Vector3())).project(camera);
       const bloomNode=document.querySelector('#practicalBloom');
       const steamNode=document.querySelector('#cupSteam');
-      if(!inspecting&&!blendRoom){
-        const sp=tea.localToWorld(new T.Vector3(0,.27,0)).project(camera);
+      if(!inspecting){
+        const sp=pos3('steam',tea.localToWorld(new T.Vector3(0,.27,0))).project(camera);
         steamNode.style.left=((sp.x+1)*50)+'%';steamNode.style.top=((1-sp.y)*50)+'%';
-        steamNode.style.opacity=Math.max(0,.74-zoom*1.35).toFixed(3);
+        steamNode.style.opacity=(Math.abs(sp.x)>1.05||Math.abs(sp.y)>1.05?0:Math.max(0,.74-zoom*1.35)).toFixed(3);
       }else steamNode.style.opacity='0';
       if(!inspecting){
         const bp=pos3('bloom',lamp.localToWorld(new T.Vector3(-.18,1.215,.40))).project(camera);
@@ -1053,28 +1081,29 @@ function resolution(sharp){
         const kk=kb.localToWorld(new T.Vector3(-.25,.211,0)).project(camera);
         canvas.dataset.kbX=(kk.x+1)/2;canvas.dataset.kbY=(1-kk.y)/2;
       }
-      if(unsettled>.004)queue();
+      if(unsettled>.004||lampTransition)queue();
     }
     function queue(){if(!frame)frame=requestAnimationFrame(paint);}
     function fit(){
       const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
       camera.aspect=w/h;inspectCam.aspect=w/h;inspectCam.updateProjectionMatrix();focus.x=w<=680?-1.40:-2.60;focus.y=w<=680?.72:-.21;baseDist=w<=680?Math.max(12.1,11.25/camera.aspect):Math.max(11.6,14.4/camera.aspect);
-      camera.updateProjectionMatrix();viewW=w;viewH=h;queue();
+      if(blendRoom)camLimits();camera.updateProjectionMatrix();viewW=w;viewH=h;queue();
     }
     fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(box);else addEventListener('resize',fit);
-    box.classList.add('rendered');fallback.hidden=true;
+    if(legacyOnly)box.classList.remove('blend-start');
     document.querySelector('#rendererLabel').textContent='3D-обзор · WebGL';
     renderScreen();
-    if(new URLSearchParams(location.search).get('room')!=='original'){
-      import('../blender-room/room.js?v=2').then(({makeBlenderRoom})=>makeBlenderRoom({screenTexture:tex})).then(loaded=>{
+    if(awaitingBlender){
+      import('../blender-room/room.js?v=3').then(({makeBlenderRoom})=>makeBlenderRoom({screenTexture:tex})).then(loaded=>{
         if(staticMode)return;
         const oldProps=new T.Scene();oldProps.add(kb.clone(true),mouse.clone(true));
         legacyPeripherals=compileModel(oldProps);
-        blendRoom=loaded;canvas.dataset.roomModel='blender';canvas.dataset.peripherals='original';
+        blendRoom=loaded;awaitingBlender=false;camLimits();canvas.dataset.roomModel='blender';canvas.dataset.peripherals='original';
         chooseRoomTime(lampOn?'night':'day');
         objectUI.lamp?.setAttribute('aria-label','Лампа: переключить день и ночь');
         const lampText=objectUI.lamp?.querySelector('span');if(lampText)lampText.textContent='День / ночь';
-      }).catch(error=>{console.warn('Blender room unavailable; using original room.',error);});
+        queue();
+      }).catch(error=>still(error));
     }
     window.zoomScene=(cb)=>{if(inspecting)inspectMouse(false);zoomTarget=1;queue();setTimeout(cb,285);};
     window.resetZoom=()=>{zoomTarget=0;queue();};
@@ -1120,7 +1149,7 @@ function resolution(sharp){
     canvas.addEventListener('pointerleave',()=>hint(null));
     let gesture=null;
     box.addEventListener('pointerdown',ev=>{
-      if(!ev.isPrimary||ev.button!==0)return;
+      if(awaitingBlender||!ev.isPrimary||ev.button!==0)return;
       gesture={id:ev.pointerId,x:ev.clientX,y:ev.clientY,a:targetAngle,p:targetPitch,moved:false};
     });
     box.addEventListener('pointermove',ev=>{

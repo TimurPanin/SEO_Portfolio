@@ -222,6 +222,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <link rel="stylesheet" href="/assets/typography/preview.css?v=2">
 <link rel="stylesheet" href="/assets/typography/monitor.css">
 <link rel="stylesheet" href="/assets/workshop/css/evening.css?v=desktop-layer-fix">
+<link rel="preload" href="/assets/workshop/blender-room/scenes/room.glb?v=2" as="fetch" crossorigin>
+<link rel="stylesheet" href="/assets/workshop/blender-room/loading.css?v=1">
 </head>
 <body><div class="wrap"><header id="top"><nav class="makeNav" aria-label="Навигация по портфолио"><a class="toplink" href="#projects">Проекты</a><a class="toplink" href="/cases/">SEO-кейсы</a><a class="toplink" href="https://github.com/TimurPanin" target="_blank" rel="noopener noreferrer">GitHub</a><a class="toplink evening-telegram" href="https://t.me/OBB1K" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram: @OBB1K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3 2 11l7 3 3 7 10-18ZM9 14l13-11"/></svg>@OBB1K</a></nav></header>
 <main><section class="hero" id="workbench" aria-label="Мастерская и выбранный проект"><div class="grid">
@@ -230,7 +232,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p class="scene-role">Python-разработчик: инструменты для SEO, видео и локализации.</p>
 </div>
 <a class="scene-next" href="#projects">К проектам <span aria-hidden="true">↓</span></a>
-<div class="stage"><div class="stagehead" hidden><span id="sceneTitle">Мой рабочий стол</span><strong id="rendererLabel">Экран проекта</strong></div><div id="display3d" class="lamp-lit"><i id="practicalBloom" aria-hidden="true"></i><svg id="cupSteam" viewBox="0 0 34 52" aria-hidden="true"><path class="ribbon-a" d="M17 51C21 42 13 40 15 33C18 27 23 23 18 17C15 13 14 8 19 3"/><path class="ribbon-b" d="M20 50C18 44 26 39 24 33C22 27 16 24 21 18C25 12 23 7 22 5"/><path class="ribbon-c" d="M13 49C17 43 9 39 12 33C15 28 16 23 12 20C8 16 10 11 13 8"/></svg><canvas id="world" aria-label="Объёмный монитор на столе. Перетащите сцену для поворота. Для перехода к предметам используйте Tab."></canvas><img id="visualFallback" alt="Предпросмотр проекта"><div class="mouseHUD" id="mouseHUD" hidden><button type="button" class="control" id="mouseExit"> К столу</button><button type="button" class="control" id="kbLight" aria-pressed="true" hidden>RGB вкл.</button><button type="button" class="control" id="mouseFlip" aria-pressed="false">Показать низ</button></div></div>
+<div class="stage"><div class="stagehead" hidden><span id="sceneTitle">Мой рабочий стол</span><strong id="rendererLabel">Экран проекта</strong></div><div id="display3d" class="lamp-lit blend-start"><picture id="roomPoster" aria-hidden="true"><source media="(max-width:680px)" srcset="/assets/workshop/blender-room/scenes/poster-slim-night.webp"><img src="/assets/workshop/blender-room/scenes/poster-wide-night.webp" alt="" fetchpriority="high" decoding="async"></picture><i id="practicalBloom" aria-hidden="true"></i><svg id="cupSteam" viewBox="0 0 34 52" aria-hidden="true"><path class="ribbon-a" d="M17 51C21 42 13 40 15 33C18 27 23 23 18 17C15 13 14 8 19 3"/><path class="ribbon-b" d="M20 50C18 44 26 39 24 33C22 27 16 24 21 18C25 12 23 7 22 5"/><path class="ribbon-c" d="M13 49C17 43 9 39 12 33C15 28 16 23 12 20C8 16 10 11 13 8"/></svg><canvas id="world" aria-label="Объёмный монитор на столе. Перетащите сцену для поворота. Для перехода к предметам используйте Tab."></canvas><img id="visualFallback" alt="Предпросмотр проекта"><div class="mouseHUD" id="mouseHUD" hidden><button type="button" class="control" id="mouseExit"> К столу</button><button type="button" class="control" id="kbLight" aria-pressed="true" hidden>RGB вкл.</button><button type="button" class="control" id="mouseFlip" aria-pressed="false">Показать низ</button></div></div>
 <div class="scene-targets" aria-label="Предметы мастерской">
 <button type="button" class="scene-target" data-object="monitor" aria-label="Монитор: открыть проекты"><span>Проекты</span></button>
 <button type="button" class="scene-target" data-object="drawer" aria-label="Тумбочка: открыть SEO-досье"><span>SEO-досье</span></button>
@@ -364,6 +366,6 @@ THE SOFTWARE.
 -->
 <script src="/assets/workshop/js/vendor/three.min.js" defer></script>
 <script src="/assets/workshop/js/workshop-ui.js?v=card-to-monitor" defer></script>
-<script src="/assets/workshop/js/room-renderer.js?v=blender-room-2" defer></script>
+<script src="/assets/workshop/js/room-renderer.js?v=blender-room-3" defer></script>
 <script src="/assets/workshop/js/history.js?v=webgl6" defer></script>
 <script src="/assets/workshop/js/contact.js" defer></script><script src="/assets/workshop/js/sound.js" defer></script></body></html>
