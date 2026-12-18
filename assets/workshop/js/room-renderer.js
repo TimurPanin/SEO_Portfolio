@@ -7,6 +7,7 @@
     staticMode=true;
     box.classList.remove('rendered');
     box.classList.add('still');
+    const times=document.querySelector('#roomTimes');if(times)times.hidden=true;
     window.zoomScene=null;window.resetZoom=null;window.renderScreen=null;
     const narrow=matchMedia('(max-width:680px)');
     const stills={"wideday": "/assets/workshop/media/wideday.webp", "slimday": "/assets/workshop/media/slimday.webp", "widenight": "/assets/workshop/media/widenight.webp", "slimnight": "/assets/workshop/media/slimnight.webp"};
@@ -287,6 +288,17 @@ function resolution(sharp){
 
     const scene=new T.Scene();scene.userData.evening=true;
     const camera=new T.PerspectiveCamera(36,1,.1,65);
+    const times=document.querySelector('#roomTimes');
+    let blendRoom=null, legacyPeripherals=null, roomMood='evening';
+    function chooseRoomTime(name){
+      if(!blendRoom||!['day','evening','night'].includes(name))return;
+      roomMood=name;blendRoom.setMood(name);canvas.dataset.roomTime=name;
+      for(const button of times.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===name));
+      queue();
+    }
+    const pos3=(name,fallback)=>blendRoom?blendRoom.anchor(name):fallback;
+    canvas.dataset.roomModel='original';
+
     const group=new T.Group();scene.add(group);
     const focus=new T.Vector3(-.40,-.33,-.01);
     let angle=.30,targetAngle=.30,pitch=.14,targetPitch=.14,dist=9.8,baseDist=9.8,zoom=0,zoomTarget=0,frame=0;
@@ -980,7 +992,7 @@ function resolution(sharp){
       drawerSlide+=(drawerGoal-drawerSlide)*(soften?1:.25);drawer.position.z=drawerSlide;
       const framing=baseDist+.53*Math.sin(angle)**2;
       dist=framing+(Math.max(3.54,3.8/camera.aspect)-framing)*zoom;
-      const t=focus.clone().lerp(new T.Vector3(-.46,1.68,-.36),zoom);
+      const t=focus.clone().lerp(pos3('monitor',new T.Vector3(-.46,1.68,-.36)),zoom);
       const az=(angle*.86+.035)*(1-zoom),el=pitch*(1-zoom);
       camera.position.set(t.x+Math.sin(az)*Math.cos(el)*dist,t.y+Math.sin(el)*dist,t.z+Math.cos(az)*Math.cos(el)*dist);
       camera.lookAt(t);
@@ -991,21 +1003,33 @@ function resolution(sharp){
         const dd=inspectType==="keyboard"?Math.max(3.43,5.75/inspectCam.aspect):Math.max(2.27,2.1/inspectCam.aspect), cos=Math.cos(pitch);
         inspectCam.position.set(Math.sin(angle)*cos*dd,.12+Math.sin(pitch)*dd,Math.cos(angle)*cos*dd);
         inspectCam.lookAt(0,.12,0);renderView(inspectScene,inspectCam);
-      }else renderView(scene,camera);
+      }else if(blendRoom){
+         // Procedural peripherals retain their own materials, RGB and inspection
+         // models. Render on the same depth buffer as the imported desk.
+         const oldAutoClear=renderer.autoClear, resetInfo=renderer.info.autoReset;
+         renderer.info.autoReset=false;renderer.info.reset();
+         try{
+           renderer.autoClear=true;blendRoom.render(renderer,camera,power,drawerSlide);
+           renderer.autoClear=false;
+           u.power.value=power;u.kbOn.value=kbRGB?1:0;u.evening.value=roomMood==='day'?0:roomMood==='night'?.85:.58;
+           renderer.render(legacyPeripherals(),camera);
+           canvas.dataset.calls=renderer.info.render.calls;canvas.dataset.triangles=renderer.info.render.triangles;
+         }finally{renderer.autoClear=oldAutoClear;renderer.info.autoReset=resetInfo;}
+       }else renderView(scene,camera);
       canvas.dataset.orbit=angle.toFixed(5);canvas.dataset.tilt=pitch.toFixed(5);
       const wp=dc.wall.clone().project(camera),sp=new T.Vector3(stripX,stripY,stripZ+.137).project(camera);
       canvas.dataset.socketX=(wp.x+1)/2;canvas.dataset.socketY=(1-wp.y)/2;
       canvas.dataset.stripX=(sp.x+1)/2;canvas.dataset.stripY=(1-sp.y)/2;
-      const pr=screenObject.getWorldPosition(new T.Vector3()).project(camera);
+      const pr=pos3('monitor',screenObject.getWorldPosition(new T.Vector3())).project(camera);
       const bloomNode=document.querySelector('#practicalBloom');
       const steamNode=document.querySelector('#cupSteam');
       if(!inspecting){
-        const sp=tea.localToWorld(new T.Vector3(0,.27,0)).project(camera);
+        const sp=pos3('steam',tea.localToWorld(new T.Vector3(0,.27,0))).project(camera);
         steamNode.style.left=((sp.x+1)*50)+'%';steamNode.style.top=((1-sp.y)*50)+'%';
         steamNode.style.opacity=Math.max(0,.74-zoom*1.35).toFixed(3);
       }else steamNode.style.opacity='0';
       if(!inspecting){
-        const bp=lamp.localToWorld(new T.Vector3(-.18,1.215,.40)).project(camera);
+        const bp=pos3('bloom',lamp.localToWorld(new T.Vector3(-.18,1.215,.40))).project(camera);
         bloomNode.style.left=((bp.x+1)*50)+'%';bloomNode.style.top=((1-bp.y)*50)+'%';
         bloomNode.style.opacity=(power*(1-zoom)*.66).toFixed(3);
       }else bloomNode.style.opacity='0';
@@ -1014,8 +1038,8 @@ function resolution(sharp){
         const fp=new T.Vector3(x,floorY,z).project(camera);canvas.dataset[key+'FootX']=(fp.x+1)/2;canvas.dataset[key+'FootY']=(1-fp.y)/2;
       }canvas.dataset.armX=(ap.x+1)/2;canvas.dataset.armY=(1-ap.y)/2;
       canvas.dataset.hitX=(pr.x+1)/2;canvas.dataset.hitY=(1-pr.y)/2;
-      const lp=shade.getWorldPosition(new T.Vector3()).project(camera);
-      for(const [name,anchor] of [['monitor',pr],['lamp',lp],['drawer',drawer.localToWorld(v(0,.88,.54)).project(camera)],['tower',tower.localToWorld(v(0,.1,.70)).project(camera)]]){
+      const lp=pos3('lamp',shade.getWorldPosition(new T.Vector3())).project(camera);
+      for(const [name,anchor] of [['monitor',pr],['lamp',lp],['drawer',pos3('drawer',drawer.localToWorld(v(0,.88,.54))).project(camera)],['tower',pos3('tower',tower.localToWorld(v(0,.1,.70))).project(camera)]]){
         const el=objectUI[name];if(!el)continue;
         // Keep controls focusable while the camera returns from the desktop.
         el.classList.toggle('zooming',zoom>.05);
@@ -1043,6 +1067,19 @@ function resolution(sharp){
     box.classList.add('rendered');fallback.hidden=true;
     document.querySelector('#rendererLabel').textContent='3D-обзор · WebGL';
     renderScreen();
+    if(new URLSearchParams(location.search).get('room')!=='original'){
+      import('../blender-room/room.js?v=1').then(({makeBlenderRoom})=>makeBlenderRoom({screenTexture:tex})).then(loaded=>{
+        if(staticMode)return;
+        const oldProps=new T.Scene();oldProps.add(kb.clone(true),mouse.clone(true));
+        legacyPeripherals=compileModel(oldProps);
+        blendRoom=loaded;canvas.dataset.roomModel='blender';canvas.dataset.peripherals='original';
+        chooseRoomTime(lampOn?'evening':'day');
+        times.hidden=false;
+        for(const button of times.querySelectorAll('button'))button.addEventListener('click',()=>chooseRoomTime(button.value));
+        objectUI.lamp?.setAttribute('aria-label','Лампа: включить или выключить');
+        const lampText=objectUI.lamp?.querySelector('span');if(lampText)lampText.textContent='Лампа';
+      }).catch(error=>{console.warn('Blender room unavailable; using original room.',error);});
+    }
     window.zoomScene=(cb)=>{if(inspecting)inspectMouse(false);zoomTarget=1;queue();setTimeout(cb,285);};
     window.resetZoom=()=>{zoomTarget=0;queue();};
     const originalLamp=window.setSceneLamp;
@@ -1052,6 +1089,7 @@ function resolution(sharp){
     function hits(ev){
       const r=canvas.getBoundingClientRect();
       ray.setFromCamera(new T.Vector2((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2),camera);
+      if(blendRoom)return blendRoom.hits(ray);
       const screenHit=ray.intersectObject(screenObject,false)[0];
       const lampHit=ray.intersectObject(lamp,true)[0];
 
